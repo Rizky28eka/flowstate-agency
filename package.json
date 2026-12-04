@@ -6,12 +6,15 @@
     "server"
   ],
   "scripts": {
-    "dev": "concurrently \"npm run dev --workspace=frontend\" \"npm run dev --workspace=server\"",
+    "dev": "concurrently --names \"frontend,server\" --prefix-colors \"cyan,magenta\" \"npm run dev --workspace=frontend\" \"npm run dev --workspace=server\"",
+    "dev:all": "npm run dev",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "dev:server": "npm run dev --workspace=server",
     "build": "npm run build --workspaces",
     "lint": "npm run lint --workspaces",
     "preinstall": "node preinstall.js"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^9.2.5"
   }
 }

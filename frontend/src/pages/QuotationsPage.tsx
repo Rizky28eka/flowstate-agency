@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Plus, Search, FileText, Send, CheckCircle, XCircle, Rocket, Loader2, ArrowRight } from 'lucide-react'
+import { Plus, Search, FileText, Send, CheckCircle, XCircle, Rocket, Loader2, ArrowRight, Sparkles } from 'lucide-react'
 import { quotationsAPI, clientsAPI } from '../services/api'
 import { DashboardLayout } from '../components/layout/DashboardLayout'
 import { Modal } from '../components/shared/Modal'
+import { AIQuotationModal } from '../components/ai/AIQuotationModal'
 import { useNavigate } from 'react-router-dom'
 
 interface Quotation {
@@ -32,6 +33,7 @@ export default function QuotationsPage() {
         amount: ''
     });
     const [error, setError] = useState('');
+    const [aiQuotationOpen, setAiQuotationOpen] = useState(false);
 
     const fetchData = async () => {
         try {
@@ -105,13 +107,22 @@ export default function QuotationsPage() {
                     <h1 className="text-2xl font-bold text-slate-900">Quotations</h1>
                     <p className="text-slate-500 mt-1">Create and manage professional proposals for your clients.</p>
                 </div>
-                <button
-                    onClick={() => setIsModalOpen(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium shadow-sm transition-colors"
-                >
-                    <Plus className="w-4 h-4" />
-                    New Proposal
-                </button>
+                <div className="flex gap-3">
+                    <button
+                        onClick={() => setAiQuotationOpen(true)}
+                        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-lg font-medium shadow-sm transition-colors"
+                    >
+                        <Sparkles className="w-4 h-4" />
+                        AI Generate
+                    </button>
+                    <button
+                        onClick={() => setIsModalOpen(true)}
+                        className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium shadow-sm transition-colors"
+                    >
+                        <Plus className="w-4 h-4" />
+                        New Proposal
+                    </button>
+                </div>
             </div>
 
             {/* Filter Bar */}
@@ -290,6 +301,12 @@ export default function QuotationsPage() {
                     </div>
                 </form>
             </Modal>
+
+            {/* AI Quotation Modal */}
+            <AIQuotationModal
+                isOpen={aiQuotationOpen}
+                onClose={() => setAiQuotationOpen(false)}
+            />
         </DashboardLayout>
     );
 }

@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
-import { Plus, Search, FileText, Download, Filter, MoreVertical, Loader2 } from 'lucide-react'
+import { Plus, Search, FileText, Download, Filter, MoreVertical, Loader2, Sparkles, Mail } from 'lucide-react'
 import { invoicesAPI, projectsAPI } from '../services/api'
 import { DashboardLayout } from '../components/layout/DashboardLayout'
 import { Modal } from '../components/shared/Modal'
+import { AIInsightsCard } from '../components/ai/AIInsightsCard'
+import { AIEmailModal } from '../components/ai/AIEmailModal'
 
 interface Invoice {
     id: number;
@@ -32,6 +34,9 @@ export default function InvoicesPage() {
     });
     const [error, setError] = useState('');
 
+    // AI Email Modal
+    const [emailModal, setEmailModal] = useState<{ open: boolean; invoice: Invoice | null }>({ open: false, invoice: null });
+
     const fetchData = async () => {
         try {
             setLoading(true);
@@ -48,9 +53,7 @@ export default function InvoicesPage() {
         }
     };
 
-    useEffect(() => {
-        fetchData();
-    }, []);
+    useEffect(() => { fetchData(); }, []);
 
     const handleCreateInvoice = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -58,10 +61,7 @@ export default function InvoicesPage() {
         setIsSubmitting(true);
         try {
             const selectedProject = projects.find(p => p.id === parseInt(formData.project_id));
-            if (!selectedProject) {
-                throw new Error('Project not found');
-            }
-
+            if (!selectedProject) throw new Error('Project not found');
             await invoicesAPI.create({
                 ...formData,
                 project_id: parseInt(formData.project_id),
@@ -100,24 +100,13 @@ export default function InvoicesPage() {
                 </button>
             </div>
 
-            {/* Stats Overview */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8 text-left">
-                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Total Receivables</p>
-                    <p className="text-2xl font-bold text-slate-900">$12,450.00</p>
+            {/* AI Insights Card */}
+            <div className="mb-8">
+                <div className="flex items-center gap-2 mb-3">
+                    <Sparkles className="w-4 h-4 text-indigo-500" />
+                    <h2 className="text-sm font-semibold text-slate-700">AI-Powered Insights</h2>
                 </div>
-                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Pending</p>
-                    <p className="text-2xl font-bold text-amber-600">$4,200.00</p>
-                </div>
-                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Paid</p>
-                    <p className="text-2xl font-bold text-green-600">$8,250.00</p>
-                </div>
-                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Overdue</p>
-                    <p className="text-2xl font-bold text-red-600">$0.00</p>
-                </div>
+                <AIInsightsCard />
             </div>
 
             {/* Filter Bar */}
@@ -186,13 +175,22 @@ export default function InvoicesPage() {
                                         </span>
                                     </td>
                                     <td className="px-6 py-4">
-                                        <span className="font-bold text-slate-900">${invoice.amount.toLocaleString()}</span>
+                                        <span className="font-bold text-slate-900">Rp {Number(invoice.amount).toLocaleString('id-ID')}</span>
                                     </td>
                                     <td className="px-6 py-4">
-                                        <span className="text-sm text-slate-600">{new Date(invoice.due_date).toLocaleDateString()}</span>
+                                        <span className="text-sm text-slate-600">{new Date(invoice.due_date).toLocaleDateString('id-ID')}</span>
                                     </td>
                                     <td className="px-6 py-4 text-right">
                                         <div className="flex justify-end gap-2">
+                                            {invoice.status !== 'Paid' && (
+                                                <button
+                                                    onClick={() => setEmailModal({ open: true, invoice })}
+                                                    className="p-1.5 text-slate-400 hover:text-indigo-600 transition-colors"
+                                                    title="Draft reminder email"
+                                                >
+                                                    <Mail size={18} />
+                                                </button>
+                                            )}
                                             <button className="p-1.5 text-slate-400 hover:text-indigo-600 transition-colors">
                                                 <Download size={18} />
                                             </button>
@@ -205,9 +203,7 @@ export default function InvoicesPage() {
                             ))
                         ) : (
                             <tr>
-                                <td colSpan={6} className="px-6 py-20 text-center text-slate-500">
-                                    No invoices found.
-                                </td>
+                                <td colSpan={6} className="px-6 py-20 text-center text-slate-500">No invoices found.</td>
                             </tr>
                         )}
                     </tbody>
@@ -215,83 +211,67 @@ export default function InvoicesPage() {
             </div>
 
             {/* Create Invoice Modal */}
-            <Modal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                title="Create New Invoice"
-            >
+            <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Create New Invoice">
                 <form onSubmit={handleCreateInvoice} className="space-y-4 text-left">
-                    {error && (
-                        <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">
-                            {error}
-                        </div>
-                    )}
+                    {error && <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg">{error}</div>}
                     <div className="space-y-1">
                         <label className="text-sm font-semibold text-slate-700">Invoice Number</label>
-                        <input
-                            required
-                            type="text"
+                        <input required type="text"
                             className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
-                            placeholder="e.g. INV-2026-001"
-                            value={formData.invoice_number}
-                            onChange={(e) => setFormData({ ...formData, invoice_number: e.target.value })}
-                        />
+                            placeholder="e.g. INV-2026-001" value={formData.invoice_number}
+                            onChange={(e) => setFormData({ ...formData, invoice_number: e.target.value })} />
                     </div>
                     <div className="space-y-1">
                         <label className="text-sm font-semibold text-slate-700">Project</label>
-                        <select
-                            required
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all bg-white"
-                            value={formData.project_id}
-                            onChange={(e) => setFormData({ ...formData, project_id: e.target.value })}
-                        >
+                        <select required className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all bg-white"
+                            value={formData.project_id} onChange={(e) => setFormData({ ...formData, project_id: e.target.value })}>
                             <option value="">Select a project...</option>
-                            {projects.map(p => (
-                                <option key={p.id} value={p.id}>{p.name}</option>
-                            ))}
+                            {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                         </select>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1">
-                            <label className="text-sm font-semibold text-slate-700">Amount ($)</label>
-                            <input
-                                required
-                                type="number"
+                            <label className="text-sm font-semibold text-slate-700">Amount (Rp)</label>
+                            <input required type="number"
                                 className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
-                                placeholder="0.00"
-                                value={formData.amount}
-                                onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
-                            />
+                                placeholder="0.00" value={formData.amount}
+                                onChange={(e) => setFormData({ ...formData, amount: e.target.value })} />
                         </div>
                         <div className="space-y-1">
                             <label className="text-sm font-semibold text-slate-700">Due Date</label>
-                            <input
-                                required
-                                type="date"
+                            <input required type="date"
                                 className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
-                                value={formData.due_date}
-                                onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
-                            />
+                                value={formData.due_date} onChange={(e) => setFormData({ ...formData, due_date: e.target.value })} />
                         </div>
                     </div>
                     <div className="pt-4 flex gap-3">
-                        <button
-                            type="button"
-                            onClick={() => setIsModalOpen(false)}
-                            className="flex-1 px-4 py-2 border border-slate-200 text-slate-600 font-semibold rounded-lg hover:bg-slate-50 transition-colors"
-                        >
+                        <button type="button" onClick={() => setIsModalOpen(false)}
+                            className="flex-1 px-4 py-2 border border-slate-200 text-slate-600 font-semibold rounded-lg hover:bg-slate-50 transition-colors">
                             Cancel
                         </button>
-                        <button
-                            type="submit"
-                            disabled={isSubmitting}
-                            className="flex-1 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                        >
+                        <button type="submit" disabled={isSubmitting}
+                            className="flex-1 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                             {isSubmitting ? <Loader2 className="animate-spin w-4 h-4" /> : 'Generate Invoice'}
                         </button>
                     </div>
                 </form>
             </Modal>
+
+            {/* AI Email Modal */}
+            {emailModal.open && emailModal.invoice && (
+                <AIEmailModal
+                    isOpen
+                    onClose={() => setEmailModal({ open: false, invoice: null })}
+                    emailType="payment_reminder"
+                    data={{
+                        invoice_number: emailModal.invoice.invoice_number,
+                        client_name: emailModal.invoice.client_name,
+                        amount: emailModal.invoice.amount,
+                        status: emailModal.invoice.status,
+                        due_date: emailModal.invoice.due_date,
+                    }}
+                />
+            )}
         </DashboardLayout>
     );
 }

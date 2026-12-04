@@ -1,10 +1,13 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, MoreVertical, Plus, Loader2 } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, MoreVertical, Plus, Loader2, Sparkles, TrendingUp, ListOrdered } from 'lucide-react'
 import { projectsAPI, usersAPI } from '../services/api'
 import { DashboardLayout } from '../components/layout/DashboardLayout'
 import KanbanBoard from '../components/project/KanbanBoard'
 import { Modal } from '../components/shared/Modal'
+import { AIScopeModal } from '../components/ai/AIScopeModal'
+import { AIReportModal } from '../components/ai/AIReportModal'
+import { AIPrioritizeModal } from '../components/ai/AIPrioritizeModal'
 import type { Project, Task, User } from '../types'
 
 function ProjectDetail() {
@@ -26,6 +29,11 @@ function ProjectDetail() {
         due_date: ''
     });
     const [error, setError] = useState('');
+
+    // AI Modal states
+    const [aiScopeOpen, setAiScopeOpen] = useState(false);
+    const [aiReportOpen, setAiReportOpen] = useState(false);
+    const [aiPrioritizeOpen, setAiPrioritizeOpen] = useState(false);
 
     const fetchData = useCallback(async () => {
         if (!id) return;
@@ -120,7 +128,28 @@ function ProjectDetail() {
                         </div>
                         <p className="text-slate-500 max-w-2xl">{project.description || 'No description provided.'}</p>
                     </div>
-                    <div className="flex gap-3">
+                    <div className="flex gap-3 flex-wrap">
+                        <button
+                            onClick={() => setAiPrioritizeOpen(true)}
+                            className="flex items-center gap-2 px-3 py-2 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 rounded-lg text-sm font-medium transition-colors"
+                        >
+                            <ListOrdered size={16} />
+                            AI Prioritize
+                        </button>
+                        <button
+                            onClick={() => setAiReportOpen(true)}
+                            className="flex items-center gap-2 px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-sm font-medium transition-colors"
+                        >
+                            <TrendingUp size={16} />
+                            AI Report
+                        </button>
+                        <button
+                            onClick={() => setAiScopeOpen(true)}
+                            className="flex items-center gap-2 px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-sm font-medium transition-colors"
+                        >
+                            <Sparkles size={16} />
+                            AI Scope
+                        </button>
                         <button className="p-2 text-slate-400 hover:text-slate-600 bg-white border border-slate-200 rounded-lg">
                             <MoreVertical size={20} />
                         </button>
@@ -270,6 +299,25 @@ function ProjectDetail() {
                     </div>
                 </form>
             </Modal>
+
+            {/* AI Modals */}
+            <AIScopeModal
+                isOpen={aiScopeOpen}
+                onClose={() => setAiScopeOpen(false)}
+            />
+            {aiReportOpen && id && (
+                <AIReportModal
+                    isOpen={aiReportOpen}
+                    onClose={() => setAiReportOpen(false)}
+                    projectId={parseInt(id)}
+                    projectName={project?.name || ''}
+                />
+            )}
+            <AIPrioritizeModal
+                isOpen={aiPrioritizeOpen}
+                onClose={() => setAiPrioritizeOpen(false)}
+                projectId={id ? parseInt(id) : undefined}
+            />
         </DashboardLayout>
     );
 }
