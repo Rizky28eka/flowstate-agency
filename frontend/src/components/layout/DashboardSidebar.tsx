@@ -20,12 +20,19 @@ interface SidebarItemProps {
 const SidebarItem = ({ icon, label, path, active }: SidebarItemProps) => (
     <Link
         to={path}
-        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${active ? 'bg-indigo-50 text-indigo-600' : 'text-slate-600 hover:bg-slate-50'
+        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${active ? 'bg-af-brand/10 text-af-ink font-semibold' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
             }`}
     >
         {icon}
         {label}
     </Link>
+);
+
+const Logo = () => (
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 2L28.1244 9V23L16 30L3.87564 23V9L16 2Z" fill="var(--color-af-brand)" />
+        <path d="M16 10L21 13V19L16 22L11 19V13L16 10Z" fill="white" />
+    </svg>
 );
 
 export function DashboardSidebar() {
@@ -44,9 +51,9 @@ export function DashboardSidebar() {
     return (
         <aside className="fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 z-50 flex flex-col">
             <div className="h-16 flex items-center px-6 border-b border-slate-100">
-                <Link to="/dashboard" className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold">A</div>
-                    <span className="text-xl font-bold text-slate-900">AgencyFlow</span>
+                <Link to="/dashboard" className="flex items-center gap-2.5">
+                    <Logo />
+                    <span className="text-xl font-bold text-slate-900 tracking-tight">AgencyFlow</span>
                 </Link>
             </div>
 

@@ -42,7 +42,7 @@ function Dashboard() {
                     <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
                     <p className="text-slate-500 mt-1">Welcome back, here's what's happening today.</p>
                 </div>
-                <button className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium shadow-sm transition-colors">
+                <button className="flex items-center gap-2 px-4 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-medium shadow-sm transition-colors">
                     <Plus className="w-4 h-4" />
                     New Project
                 </button>
@@ -73,7 +73,7 @@ function Dashboard() {
                     <h3 className="font-semibold text-slate-900">Recent Projects</h3>
                     <button
                         onClick={() => navigate('/projects')}
-                        className="text-sm text-indigo-600 font-medium hover:text-indigo-700"
+                        className="text-sm text-af-ink font-medium hover:opacity-70"
                     >
                         View all
                     </button>
@@ -81,7 +81,7 @@ function Dashboard() {
                 <div className="divide-y divide-slate-100">
                     {loading ? (
                         <div className="p-12 text-center">
-                            <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mx-auto mb-3"></div>
+                            <div className="w-12 h-12 border-4 border-slate-200 border-t-af-brand rounded-full animate-spin mx-auto mb-3"></div>
                             <p className="text-slate-500 text-sm">Loading projects...</p>
                         </div>
                     ) : projects.length > 0 ? projects.map((project: Project) => (
@@ -106,10 +106,10 @@ function Dashboard() {
                                 <div className="text-right hidden sm:block">
                                     <div className="text-xs text-slate-500 mb-1">Progress</div>
                                     <div className="w-24 bg-slate-100 rounded-full h-1.5">
-                                        <div className="bg-indigo-600 h-1.5 rounded-full" style={{ width: `${project.progress}%` }}></div>
+                                        <div className="bg-af-brand h-1.5 rounded-full" style={{ width: `${project.progress}%` }}></div>
                                     </div>
                                 </div>
-                                <div className="text-slate-400 group-hover:text-indigo-600 transition-colors">
+                                <div className="text-slate-400 group-hover:text-af-brand transition-colors">
                                     <ArrowRight className="w-5 h-5" />
                                 </div>
                             </div>

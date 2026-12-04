@@ -71,7 +71,7 @@ export default function ClientsPage() {
                 </div>
                 <button
                     onClick={() => setIsModalOpen(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium shadow-sm transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-medium shadow-sm transition-colors"
                 >
                     <Plus className="w-4 h-4" />
                     Add Client
@@ -87,7 +87,7 @@ export default function ClientsPage() {
                         placeholder="Search by name or email..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                        className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand transition-all"
                     />
                 </div>
             </div>
@@ -112,9 +112,9 @@ export default function ClientsPage() {
                     ))
                 ) : filteredClients.length > 0 ? (
                     filteredClients.map((client) => (
-                        <div key={client.id} className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:border-indigo-200 transition-all group text-left">
+                        <div key={client.id} className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:border-af-brand/30 transition-all group text-left">
                             <div className="flex justify-between items-start mb-4">
-                                <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center font-bold text-lg overflow-hidden border border-indigo-100">
+                                <div className="w-12 h-12 bg-af-brand/10 text-af-ink rounded-full flex items-center justify-center font-bold text-lg overflow-hidden border border-af-brand/20">
                                     {client.avatar_url ? (
                                         <img src={client.avatar_url} alt={client.name} className="w-full h-full object-cover" />
                                     ) : (
@@ -126,7 +126,7 @@ export default function ClientsPage() {
                                 </button>
                             </div>
 
-                            <h3 className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors mb-1">{client.name}</h3>
+                            <h3 className="font-bold text-slate-900 group-hover:text-af-brand transition-colors mb-1">{client.name}</h3>
                             <div className="flex items-center gap-2 text-slate-500 text-xs mb-4">
                                 <Mail size={12} />
                                 <span>{client.email}</span>
@@ -137,7 +137,7 @@ export default function ClientsPage() {
                                     <Mail size={14} />
                                     Email
                                 </button>
-                                <button className="flex items-center justify-center gap-2 px-3 py-2 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 text-xs font-semibold rounded-lg transition-colors">
+                                <button className="flex items-center justify-center gap-2 px-3 py-2 bg-slate-50 hover:bg-af-brand/10 hover:text-af-ink text-slate-600 text-xs font-semibold rounded-lg transition-colors">
                                     <ExternalLink size={14} />
                                     Profile
                                 </button>
@@ -153,7 +153,7 @@ export default function ClientsPage() {
                         <p className="text-slate-500 mt-1">Try adjusting your search or add a new client.</p>
                         <button
                             onClick={() => setIsModalOpen(true)}
-                            className="mt-6 text-indigo-600 font-bold hover:underline"
+                            className="mt-6 text-af-ink font-bold hover:opacity-70"
                         >
                             Add your first client
                         </button>
@@ -178,7 +178,7 @@ export default function ClientsPage() {
                         <input
                             required
                             type="text"
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
+                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all"
                             placeholder="e.g. John Doe"
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -189,7 +189,7 @@ export default function ClientsPage() {
                         <input
                             required
                             type="email"
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
+                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all"
                             placeholder="e.g. john@example.com"
                             value={formData.email}
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -206,7 +206,7 @@ export default function ClientsPage() {
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="flex-1 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            className="flex-1 px-4 py-2 bg-af-brand text-af-ink font-semibold rounded-lg hover:bg-af-branddim transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                         >
                             {isSubmitting ? <Loader2 className="animate-spin w-4 h-4" /> : 'Create Client'}
                         </button>

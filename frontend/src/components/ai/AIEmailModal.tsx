@@ -24,7 +24,7 @@ interface AIEmailModalProps {
 const TYPE_LABELS: Record<EmailType, { label: string; color: string }> = {
     payment_reminder: { label: 'Pengingat Pembayaran', color: 'from-orange-500 to-red-500' },
     quotation_send: { label: 'Kirim Quotation', color: 'from-emerald-500 to-teal-500' },
-    project_update: { label: 'Update Project', color: 'from-blue-500 to-indigo-500' },
+    project_update: { label: 'Update Project', color: 'from-af-teal to-af-brand' },
 };
 
 const TONE_BADGE: Record<string, string> = {
@@ -94,7 +94,7 @@ export function AIEmailModal({ isOpen, onClose, emailType, data }: AIEmailModalP
                     {loading && (
                         <div className="flex items-center justify-center py-12">
                             <div className="text-center">
-                                <Loader2 className="w-10 h-10 animate-spin text-indigo-400 mx-auto mb-3" />
+                                <Loader2 className="w-10 h-10 animate-spin text-af-brand mx-auto mb-3" />
                                 <p className="text-slate-500 text-sm">Menyusun email profesional...</p>
                             </div>
                         </div>
@@ -155,7 +155,7 @@ export function AIEmailModal({ isOpen, onClose, emailType, data }: AIEmailModalP
                             <button onClick={onClose} className="px-4 py-2 text-sm text-slate-600 hover:text-slate-800">Tutup</button>
                             <button
                                 onClick={handleCopy}
-                                className="flex items-center gap-2 px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition-colors"
+                                className="flex items-center gap-2 px-5 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-xl text-sm font-medium transition-colors"
                             >
                                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                                 {copied ? 'Copied!' : 'Copy Email'}

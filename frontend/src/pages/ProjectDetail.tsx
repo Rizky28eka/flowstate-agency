@@ -82,7 +82,7 @@ function ProjectDetail() {
         return (
             <DashboardLayout>
                 <div className="flex items-center justify-center min-h-[60vh]">
-                    <div className="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                    <div className="w-12 h-12 border-4 border-slate-200 border-t-af-brand rounded-full animate-spin"></div>
                 </div>
             </DashboardLayout>
         );
@@ -95,7 +95,7 @@ function ProjectDetail() {
                     <h2 className="text-2xl font-bold text-slate-900">Project Not Found</h2>
                     <button
                         onClick={() => navigate('/dashboard')}
-                        className="mt-4 text-indigo-600 font-medium hover:underline"
+                        className="mt-4 text-af-ink font-medium hover:opacity-70"
                     >
                         Back to Dashboard
                     </button>
@@ -110,7 +110,7 @@ function ProjectDetail() {
             <div className="mb-8">
                 <button
                     onClick={() => navigate('/projects')}
-                    className="flex items-center gap-2 text-slate-500 hover:text-indigo-600 mb-4 transition-colors text-sm font-medium"
+                    className="flex items-center gap-2 text-slate-500 hover:text-af-brand mb-4 transition-colors text-sm font-medium"
                 >
                     <ArrowLeft size={16} />
                     Back to Projects
@@ -145,7 +145,7 @@ function ProjectDetail() {
                         </button>
                         <button
                             onClick={() => setAiScopeOpen(true)}
-                            className="flex items-center gap-2 px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-sm font-medium transition-colors"
+                            className="flex items-center gap-2 px-3 py-2 bg-af-brand/10 hover:bg-af-brand/15 text-af-ink border border-af-brand/20 rounded-lg text-sm font-medium transition-colors"
                         >
                             <Sparkles size={16} />
                             AI Scope
@@ -155,7 +155,7 @@ function ProjectDetail() {
                         </button>
                         <button
                             onClick={() => setIsModalOpen(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium shadow-sm transition-colors"
+                            className="flex items-center gap-2 px-4 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-medium shadow-sm transition-colors"
                         >
                             <Plus size={18} />
                             Add Task
@@ -174,7 +174,7 @@ function ProjectDetail() {
                     <p className="text-sm text-slate-500 font-medium mb-1">Overall Progress</p>
                     <div className="flex items-center gap-4 mt-2">
                         <div className="flex-1 bg-slate-100 rounded-full h-2">
-                            <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${project.progress}%` }}></div>
+                            <div className="bg-af-brand h-2 rounded-full" style={{ width: `${project.progress}%` }}></div>
                         </div>
                         <span className="text-sm font-bold text-slate-900">{project.progress}%</span>
                     </div>
@@ -203,7 +203,7 @@ function ProjectDetail() {
                             <p className="text-slate-500 font-medium">No tasks assigned to this project yet.</p>
                             <button
                                 onClick={() => setIsModalOpen(true)}
-                                className="mt-2 text-indigo-600 text-sm font-semibold hover:underline"
+                                className="mt-2 text-af-ink text-sm font-semibold hover:opacity-70"
                             >
                                 Create your first task
                             </button>
@@ -229,7 +229,7 @@ function ProjectDetail() {
                         <input
                             required
                             type="text"
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
+                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all"
                             placeholder="e.g. Design homepage layout"
                             value={formData.title}
                             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
@@ -238,7 +238,7 @@ function ProjectDetail() {
                     <div className="space-y-1">
                         <label className="text-sm font-semibold text-slate-700">Description</label>
                         <textarea
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all min-h-[80px]"
+                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all min-h-[80px]"
                             placeholder="Briefly describe the task..."
                             value={formData.description}
                             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -248,7 +248,7 @@ function ProjectDetail() {
                         <div className="space-y-1">
                             <label className="text-sm font-semibold text-slate-700">Priority</label>
                             <select
-                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all bg-white"
+                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all bg-white"
                                 value={formData.priority}
                                 onChange={(e) => setFormData({ ...formData, priority: e.target.value as 'Low' | 'Medium' | 'High' | 'Urgent' })}
                             >
@@ -261,7 +261,7 @@ function ProjectDetail() {
                         <div className="space-y-1">
                             <label className="text-sm font-semibold text-slate-700">Assign To</label>
                             <select
-                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all bg-white"
+                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all bg-white"
                                 value={formData.assigned_to}
                                 onChange={(e) => setFormData({ ...formData, assigned_to: e.target.value })}
                             >
@@ -276,7 +276,7 @@ function ProjectDetail() {
                         <label className="text-sm font-semibold text-slate-700">Due Date</label>
                         <input
                             type="date"
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
+                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all"
                             value={formData.due_date}
                             onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
                         />
@@ -292,7 +292,7 @@ function ProjectDetail() {
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="flex-1 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            className="flex-1 px-4 py-2 bg-af-brand text-af-ink font-semibold rounded-lg hover:bg-af-branddim transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                         >
                             {isSubmitting ? <Loader2 className="animate-spin w-4 h-4" /> : 'Create Task'}
                         </button>

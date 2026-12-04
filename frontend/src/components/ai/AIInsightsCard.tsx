@@ -73,7 +73,7 @@ export function AIInsightsCard() {
     if (error) return (
         <div className="bg-white rounded-xl border border-slate-200 p-6 text-sm text-slate-500">
             {error}
-            <button onClick={fetchInsights} className="ml-2 text-indigo-600 hover:underline">Retry</button>
+            <button onClick={fetchInsights} className="ml-2 text-af-ink font-medium hover:opacity-70">Retry</button>
         </div>
     );
 
@@ -87,7 +87,7 @@ export function AIInsightsCard() {
                 {/* Header */}
                 <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
                     <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-indigo-500" />
+                        <Sparkles className="w-4 h-4 text-af-brand" />
                         <h3 className="font-semibold text-slate-900 text-sm">AI Invoice Insights</h3>
                         <span className={`text-xs px-2.5 py-0.5 rounded-full font-medium flex items-center gap-1 ${healthConfig.color}`}>
                             <healthConfig.icon className="w-3 h-3" />
@@ -182,7 +182,7 @@ export function AIInsightsCard() {
                             <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Rekomendasi AI</h4>
                             <ul className="space-y-1.5">
                                 {insights.recommendations.slice(0, 3).map((r, i) => (
-                                    <li key={i} className="text-xs text-indigo-700 bg-indigo-50 rounded-lg px-3 py-2 flex gap-1.5">
+                                    <li key={i} className="text-xs text-af-ink bg-af-brand/10 rounded-lg px-3 py-2 flex gap-1.5">
                                         <span className="font-bold">→</span> {r}
                                     </li>
                                 ))}

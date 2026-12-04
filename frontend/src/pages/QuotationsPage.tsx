@@ -117,7 +117,7 @@ export default function QuotationsPage() {
                     </button>
                     <button
                         onClick={() => setIsModalOpen(true)}
-                        className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium shadow-sm transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-medium shadow-sm transition-colors"
                     >
                         <Plus className="w-4 h-4" />
                         New Proposal
@@ -134,7 +134,7 @@ export default function QuotationsPage() {
                         placeholder="Search proposals by title or client..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                        className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand transition-all"
                     />
                 </div>
             </div>
@@ -159,7 +159,7 @@ export default function QuotationsPage() {
                                 <span className="text-lg font-bold text-slate-900">${q.amount.toLocaleString()}</span>
                             </div>
 
-                            <h3 className="font-bold text-slate-900 text-lg mb-1 group-hover:text-indigo-600 transition-colors uppercase tracking-tight">{q.title}</h3>
+                            <h3 className="font-bold text-slate-900 text-lg mb-1 group-hover:text-af-brand transition-colors uppercase tracking-tight">{q.title}</h3>
                             <p className="text-xs text-slate-500 mb-4 font-medium">Client: {q.client_name}</p>
 
                             <p className="text-sm text-slate-600 line-clamp-2 mb-6">
@@ -198,7 +198,7 @@ export default function QuotationsPage() {
                                     {q.status === 'Accepted' && (
                                         <button
                                             onClick={() => handleConvertToProject(q.id)}
-                                            className="flex items-center gap-2 px-3 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-lg hover:bg-indigo-700 transition-all shadow-sm shadow-indigo-200"
+                                            className="flex items-center gap-2 px-3 py-1.5 bg-af-brand text-af-ink text-xs font-bold rounded-lg hover:bg-af-branddim transition-all shadow-sm shadow-af-brand/20"
                                         >
                                             <Rocket size={14} />
                                             Launch Project
@@ -218,7 +218,7 @@ export default function QuotationsPage() {
                         <p className="text-slate-500 max-w-xs mb-6">Create professional quotations to win more projects.</p>
                         <button
                             onClick={() => setIsModalOpen(true)}
-                            className="px-6 py-2 bg-white border border-slate-200 rounded-xl font-bold text-indigo-600 hover:bg-indigo-50 transition-all shadow-sm"
+                            className="px-6 py-2 bg-white border border-slate-200 rounded-xl font-bold text-af-ink hover:bg-af-brand/10 transition-all shadow-sm"
                         >
                             Start First Proposal
                         </button>
@@ -243,7 +243,7 @@ export default function QuotationsPage() {
                         <input
                             required
                             type="text"
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
+                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all"
                             placeholder="e.g. Website Development for Fintech"
                             value={formData.title}
                             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
@@ -253,7 +253,7 @@ export default function QuotationsPage() {
                         <label className="text-sm font-semibold text-slate-700">Client</label>
                         <select
                             required
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all bg-white"
+                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all bg-white"
                             value={formData.client_id}
                             onChange={(e) => setFormData({ ...formData, client_id: e.target.value })}
                         >
@@ -266,7 +266,7 @@ export default function QuotationsPage() {
                     <div className="space-y-1">
                         <label className="text-sm font-semibold text-slate-700">Description</label>
                         <textarea
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all min-h-[100px]"
+                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all min-h-[100px]"
                             placeholder="Detail service scope and deliverables..."
                             value={formData.description}
                             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -277,7 +277,7 @@ export default function QuotationsPage() {
                         <input
                             required
                             type="number"
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
+                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all"
                             placeholder="0.00"
                             value={formData.amount}
                             onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
@@ -294,7 +294,7 @@ export default function QuotationsPage() {
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="flex-1 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            className="flex-1 px-4 py-2 bg-af-brand text-af-ink font-semibold rounded-lg hover:bg-af-branddim transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                         >
                             {isSubmitting ? <Loader2 className="animate-spin w-4 h-4" /> : 'Create Proposal'}
                         </button>

@@ -93,7 +93,7 @@ export default function InvoicesPage() {
                 </div>
                 <button
                     onClick={() => setIsModalOpen(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium shadow-sm transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-medium shadow-sm transition-colors"
                 >
                     <Plus className="w-4 h-4" />
                     New Invoice
@@ -103,7 +103,7 @@ export default function InvoicesPage() {
             {/* AI Insights Card */}
             <div className="mb-8">
                 <div className="flex items-center gap-2 mb-3">
-                    <Sparkles className="w-4 h-4 text-indigo-500" />
+                    <Sparkles className="w-4 h-4 text-af-brand" />
                     <h2 className="text-sm font-semibold text-slate-700">AI-Powered Insights</h2>
                 </div>
                 <AIInsightsCard />
@@ -118,7 +118,7 @@ export default function InvoicesPage() {
                         placeholder="Search invoices by number, client, or project..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                        className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand transition-all"
                     />
                 </div>
                 <button className="flex items-center gap-2 px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
@@ -154,7 +154,7 @@ export default function InvoicesPage() {
                                 <tr key={invoice.id} className="hover:bg-slate-50 transition-colors group">
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center">
+                                            <div className="w-8 h-8 bg-af-brand/10 text-af-ink rounded-lg flex items-center justify-center">
                                                 <FileText size={16} />
                                             </div>
                                             <span className="font-bold text-slate-900">{invoice.invoice_number}</span>
@@ -185,13 +185,13 @@ export default function InvoicesPage() {
                                             {invoice.status !== 'Paid' && (
                                                 <button
                                                     onClick={() => setEmailModal({ open: true, invoice })}
-                                                    className="p-1.5 text-slate-400 hover:text-indigo-600 transition-colors"
+                                                    className="p-1.5 text-slate-400 hover:text-af-brand transition-colors"
                                                     title="Draft reminder email"
                                                 >
                                                     <Mail size={18} />
                                                 </button>
                                             )}
-                                            <button className="p-1.5 text-slate-400 hover:text-indigo-600 transition-colors">
+                                            <button className="p-1.5 text-slate-400 hover:text-af-brand transition-colors">
                                                 <Download size={18} />
                                             </button>
                                             <button className="p-1.5 text-slate-400 hover:text-slate-600 transition-colors">
@@ -217,13 +217,13 @@ export default function InvoicesPage() {
                     <div className="space-y-1">
                         <label className="text-sm font-semibold text-slate-700">Invoice Number</label>
                         <input required type="text"
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
+                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all"
                             placeholder="e.g. INV-2026-001" value={formData.invoice_number}
                             onChange={(e) => setFormData({ ...formData, invoice_number: e.target.value })} />
                     </div>
                     <div className="space-y-1">
                         <label className="text-sm font-semibold text-slate-700">Project</label>
-                        <select required className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all bg-white"
+                        <select required className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all bg-white"
                             value={formData.project_id} onChange={(e) => setFormData({ ...formData, project_id: e.target.value })}>
                             <option value="">Select a project...</option>
                             {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -233,14 +233,14 @@ export default function InvoicesPage() {
                         <div className="space-y-1">
                             <label className="text-sm font-semibold text-slate-700">Amount (Rp)</label>
                             <input required type="number"
-                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
+                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all"
                                 placeholder="0.00" value={formData.amount}
                                 onChange={(e) => setFormData({ ...formData, amount: e.target.value })} />
                         </div>
                         <div className="space-y-1">
                             <label className="text-sm font-semibold text-slate-700">Due Date</label>
                             <input required type="date"
-                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
+                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all"
                                 value={formData.due_date} onChange={(e) => setFormData({ ...formData, due_date: e.target.value })} />
                         </div>
                     </div>
@@ -250,7 +250,7 @@ export default function InvoicesPage() {
                             Cancel
                         </button>
                         <button type="submit" disabled={isSubmitting}
-                            className="flex-1 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                            className="flex-1 px-4 py-2 bg-af-brand text-af-ink font-semibold rounded-lg hover:bg-af-branddim transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                             {isSubmitting ? <Loader2 className="animate-spin w-4 h-4" /> : 'Generate Invoice'}
                         </button>
                     </div>

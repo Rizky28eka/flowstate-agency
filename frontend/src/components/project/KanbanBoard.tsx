@@ -62,7 +62,7 @@ const TimerButton = ({ taskId, onUpdate }: { taskId: number, onUpdate: () => voi
         }
     };
 
-    if (loading) return <div className="w-4 h-4 border-2 border-slate-200 border-t-indigo-600 rounded-full animate-spin"></div>;
+    if (loading) return <div className="w-4 h-4 border-2 border-slate-200 border-t-af-brand rounded-full animate-spin"></div>;
 
     return (
         <button
@@ -71,7 +71,7 @@ const TimerButton = ({ taskId, onUpdate }: { taskId: number, onUpdate: () => voi
                 "flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold transition-all",
                 running
                     ? "bg-red-50 text-red-600 border border-red-100 animate-pulse"
-                    : "bg-indigo-50 text-indigo-600 border border-indigo-100 hover:bg-indigo-100"
+                    : "bg-af-brand/10 text-af-ink border border-af-brand/20 hover:bg-af-brand/15"
             )}
         >
             {running ? <Square size={8} fill="currentColor" /> : <Play size={8} fill="currentColor" />}
@@ -185,7 +185,7 @@ export default function KanbanBoard({ tasks, onTaskUpdate }: KanbanBoardProps) {
                                 draggable
                                 onDragStart={(e) => handleDragStart(e, task.id)}
                                 className={clsx(
-                                    "bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-indigo-300 cursor-grab active:cursor-grabbing group transition-all",
+                                    "bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-af-brand/40 cursor-grab active:cursor-grabbing group transition-all",
                                     draggedTaskId === task.id && "opacity-50"
                                 )}
                             >
@@ -214,7 +214,7 @@ export default function KanbanBoard({ tasks, onTaskUpdate }: KanbanBoardProps) {
                                             </div>
                                         )}
                                         {task.actual_hours != null && task.actual_hours > 0 && (
-                                            <div className="flex items-center gap-1 text-indigo-500 text-[10px] font-bold">
+                                            <div className="flex items-center gap-1 text-af-brand text-[10px] font-bold">
                                                 <Clock size={12} />
                                                 <span>{task.actual_hours.toFixed(1)}h</span>
                                             </div>

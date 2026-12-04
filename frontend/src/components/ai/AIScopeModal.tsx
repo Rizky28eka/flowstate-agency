@@ -51,9 +51,9 @@ export function AIScopeModal({ isOpen, onClose, onApply }: AIScopeModalProps) {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-violet-50">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-af-surf">
                     <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-xl flex items-center justify-center">
+                        <div className="w-9 h-9 bg-af-brand rounded-xl flex items-center justify-center">
                             <Sparkles className="w-5 h-5 text-white" />
                         </div>
                         <div>
@@ -77,12 +77,12 @@ export function AIScopeModal({ isOpen, onClose, onApply }: AIScopeModalProps) {
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Contoh: Buat website e-commerce untuk toko fashion dengan fitur katalog produk, keranjang belanja, payment gateway Midtrans, dan dashboard admin..."
                             rows={4}
-                            className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-none"
+                            className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-af-brand/40 resize-none"
                         />
                         <button
                             onClick={handleGenerate}
                             disabled={!description.trim() || loading}
-                            className="mt-3 flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 text-white rounded-xl text-sm font-medium transition-all shadow-sm"
+                            className="mt-3 flex items-center gap-2 px-5 py-2.5 bg-af-brand hover:bg-af-branddim text-af-ink rounded-xl text-sm font-medium transition-all shadow-sm"
                         >
                             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                             {loading ? 'Generating...' : 'Generate Scope'}
@@ -99,10 +99,10 @@ export function AIScopeModal({ isOpen, onClose, onApply }: AIScopeModalProps) {
                         <>
                             {/* Summary Cards */}
                             <div className="grid grid-cols-3 gap-4">
-                                <div className="bg-indigo-50 rounded-xl p-4">
-                                    <Clock className="w-5 h-5 text-indigo-600 mb-1" />
-                                    <p className="text-xs text-indigo-500 font-medium">Total Estimasi</p>
-                                    <p className="text-xl font-bold text-indigo-700">{totalHours}h</p>
+                                <div className="bg-af-brand/10 rounded-xl p-4">
+                                    <Clock className="w-5 h-5 text-af-ink mb-1" />
+                                    <p className="text-xs text-af-muted font-medium">Total Estimasi</p>
+                                    <p className="text-xl font-bold text-af-ink">{totalHours}h</p>
                                 </div>
                                 <div className="bg-green-50 rounded-xl p-4">
                                     <DollarSign className="w-5 h-5 text-green-600 mb-1" />
@@ -121,7 +121,7 @@ export function AIScopeModal({ isOpen, onClose, onApply }: AIScopeModalProps) {
                             {/* Tasks */}
                             <div>
                                 <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                                    <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+                                    <CheckCircle2 className="w-4 h-4 text-af-ink" />
                                     Tasks Breakdown ({result.tasks.length} tasks)
                                 </h3>
                                 <div className="space-y-2">
@@ -185,7 +185,7 @@ export function AIScopeModal({ isOpen, onClose, onApply }: AIScopeModalProps) {
                         </button>
                         <button
                             onClick={() => { onApply(result.tasks); onClose(); }}
-                            className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition-colors"
+                            className="px-5 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-xl text-sm font-medium transition-colors"
                         >
                             Gunakan Tasks Ini
                         </button>

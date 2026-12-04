@@ -92,7 +92,7 @@ export default function ProjectsPage() {
                 </div>
                 <button
                     onClick={() => setIsModalOpen(true)}
-                    className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium shadow-sm transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-medium shadow-sm transition-colors"
                 >
                     <Plus className="w-4 h-4" />
                     New Project
@@ -108,7 +108,7 @@ export default function ProjectsPage() {
                         placeholder="Search projects..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                        className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand transition-all"
                     />
                 </div>
             </div>
@@ -144,7 +144,7 @@ export default function ProjectsPage() {
                                 >
                                     <td className="px-6 py-4">
                                         <div className="flex flex-col">
-                                            <span className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">{project.name}</span>
+                                            <span className="font-bold text-slate-900 group-hover:text-af-brand transition-colors">{project.name}</span>
                                             <span className="text-[10px] text-slate-400 mt-0.5">ID: {project.id}</span>
                                         </div>
                                     </td>
@@ -167,7 +167,7 @@ export default function ProjectsPage() {
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
                                             <div className="w-20 bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                                                <div className="bg-indigo-600 h-1.5 rounded-full" style={{ width: `${project.progress}% ` }}></div>
+                                                <div className="bg-af-brand h-1.5 rounded-full" style={{ width: `${project.progress}% ` }}></div>
                                             </div>
                                             <span className="text-xs font-bold text-slate-900">{project.progress}%</span>
                                         </div>
@@ -176,7 +176,7 @@ export default function ProjectsPage() {
                                         <span className="text-sm font-medium text-slate-700">${project.budget?.toLocaleString() || '0'}</span>
                                     </td>
                                     <td className="px-6 py-4 text-right">
-                                        <button className="text-slate-400 group-hover:text-indigo-600 transition-colors">
+                                        <button className="text-slate-400 group-hover:text-af-brand transition-colors">
                                             <ArrowRight size={18} />
                                         </button>
                                     </td>
@@ -210,7 +210,7 @@ export default function ProjectsPage() {
                         <input
                             required
                             type="text"
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
+                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all"
                             placeholder="e.g. Website Redesign"
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -219,7 +219,7 @@ export default function ProjectsPage() {
                     <div className="space-y-1">
                         <label className="text-sm font-semibold text-slate-700">Description</label>
                         <textarea
-                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all min-h-[100px]"
+                            className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all min-h-[100px]"
                             placeholder="Project details and scope..."
                             value={formData.description}
                             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
@@ -229,7 +229,7 @@ export default function ProjectsPage() {
                         <div className="space-y-1">
                             <label className="text-sm font-semibold text-slate-700">Client</label>
                             <select
-                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all bg-white"
+                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all bg-white"
                                 value={formData.client_id}
                                 onChange={(e) => setFormData({ ...formData, client_id: e.target.value })}
                             >
@@ -243,7 +243,7 @@ export default function ProjectsPage() {
                             <label className="text-sm font-semibold text-slate-700">Budget ($)</label>
                             <input
                                 type="number"
-                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all"
+                                className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all"
                                 placeholder="0.00"
                                 value={formData.budget}
                                 onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
@@ -261,7 +261,7 @@ export default function ProjectsPage() {
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="flex-1 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            className="flex-1 px-4 py-2 bg-af-brand text-af-ink font-semibold rounded-lg hover:bg-af-branddim transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                         >
                             {isSubmitting ? <Loader2 className="animate-spin w-4 h-4" /> : 'Create Project'}
                         </button>

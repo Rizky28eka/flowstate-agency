@@ -22,7 +22,7 @@ export function DashboardHeader() {
                     {/* AI Chat Button */}
                     <button
                         onClick={() => setChatOpen(true)}
-                        className="flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-lg text-xs font-medium transition-all shadow-sm"
+                        className="flex items-center gap-2 px-3 py-1.5 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg text-xs font-semibold transition-all shadow-sm"
                     >
                         <Sparkles className="w-3.5 h-3.5" />
                         AI Assistant

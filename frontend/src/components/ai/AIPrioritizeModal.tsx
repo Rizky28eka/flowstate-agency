@@ -133,8 +133,8 @@ export function AIPrioritizeModal({ isOpen, onClose, projectId }: AIPrioritizeMo
                                                     </span>
                                                 </div>
                                                 <p className="text-xs text-slate-500 mb-1.5">{item.reason}</p>
-                                                <p className="text-xs text-indigo-600 font-medium flex gap-1">
-                                                    <span className="text-indigo-400">→</span> {item.action}
+                                                <p className="text-xs text-af-ink font-medium flex gap-1">
+                                                    <span className="text-af-brand">→</span> {item.action}
                                                 </p>
                                             </div>
                                         </div>

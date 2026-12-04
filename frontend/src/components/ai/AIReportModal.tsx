@@ -87,9 +87,9 @@ ${result.recommendations.map(r => `• ${r}`).join('\n')}
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-af-surf">
                     <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                        <div className="w-9 h-9 bg-af-brand rounded-xl flex items-center justify-center">
                             <TrendingUp className="w-5 h-5 text-white" />
                         </div>
                         <div>
@@ -103,13 +103,13 @@ ${result.recommendations.map(r => `• ${r}`).join('\n')}
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
                     {!result && (
                         <div className="text-center py-8">
-                            <TrendingUp className="w-14 h-14 text-indigo-200 mx-auto mb-4" />
+                            <TrendingUp className="w-14 h-14 text-af-brand/40 mx-auto mb-4" />
                             <p className="text-slate-600 mb-2 font-medium">Generate laporan progress project</p>
                             <p className="text-slate-400 text-sm mb-6">AI akan menganalisis semua data task, waktu, dan invoice untuk membuat laporan naratif profesional siap dikirim ke klien.</p>
                             <button
                                 onClick={handleGenerate}
                                 disabled={loading}
-                                className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 text-white rounded-xl font-medium transition-all shadow-sm"
+                                className="inline-flex items-center gap-2 px-6 py-3 bg-af-brand hover:bg-af-branddim text-af-ink rounded-xl font-medium transition-all shadow-sm"
                             >
                                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
                                 {loading ? 'Generating Report...' : 'Generate Report'}
@@ -203,7 +203,7 @@ ${result.recommendations.map(r => `• ${r}`).join('\n')}
                                     <h3 className="font-semibold text-slate-900 mb-3">Rekomendasi</h3>
                                     <ul className="space-y-1.5">
                                         {result.recommendations.map((r, i) => (
-                                            <li key={i} className="text-sm text-indigo-700 bg-indigo-50 px-3 py-2 rounded-lg flex gap-2">
+                                            <li key={i} className="text-sm text-af-ink bg-af-brand/10 px-3 py-2 rounded-lg flex gap-2">
                                                 <span className="font-bold">→</span> {r}
                                             </li>
                                         ))}

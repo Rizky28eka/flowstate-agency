@@ -31,21 +31,23 @@ const AuthPage = () => {
     };
 
     return (
-        <div className="min-h-screen grid md:grid-cols-2 bg-slate-50">
+        <div className="min-h-screen grid md:grid-cols-2 bg-white">
 
             {/* Left Side - Visual */}
-            <div className="hidden md:flex relative bg-slate-900 text-white flex-col justify-between p-12 overflow-hidden">
-                <div className="absolute inset-0 bg-indigo-600/20 z-0"></div>
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-indigo-600/30 rounded-full blur-[120px] -z-10" />
+            <div className="hidden md:flex relative bg-af-ink text-white flex-col justify-between p-12 overflow-hidden">
+                <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-af-brand/15 rounded-full blur-[80px] -z-0 translate-y-1/2 -translate-x-1/4" />
 
                 <div className="relative z-10">
-                    <Link to="/" className="flex items-center gap-2 text-slate-300 hover:text-white transition-colors mb-8 w-fit">
+                    <Link to="/" className="flex items-center gap-1.5 text-white/50 hover:text-white transition-colors mb-10 w-fit text-sm">
                         <ArrowLeft className="w-4 h-4" />
                         Back to Home
                     </Link>
-                    <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center font-bold">A</div>
-                        <span className="text-xl font-bold">AgencyFlow</span>
+                    <div className="flex items-center gap-2.5">
+                        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16 2L28.1244 9V23L16 30L3.87564 23V9L16 2Z" fill="var(--color-af-brand)" />
+                            <path d="M16 10L21 13V19L16 22L11 19V13L16 10Z" fill="var(--color-af-ink)" />
+                        </svg>
+                        <span className="text-xl font-bold tracking-tight">AgencyFlow</span>
                     </div>
                 </div>
 
@@ -94,7 +96,7 @@ const AuthPage = () => {
                                         required
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
-                                        className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                        className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/40 focus:border-af-brand outline-none transition-all"
                                         placeholder="John Doe"
                                     />
                                 </div>
@@ -110,7 +112,7 @@ const AuthPage = () => {
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                    className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/40 focus:border-af-brand outline-none transition-all"
                                     placeholder="name@company.com"
                                 />
                             </div>
@@ -125,7 +127,7 @@ const AuthPage = () => {
                                     required
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
+                                    className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/40 focus:border-af-brand outline-none transition-all"
                                     placeholder="••••••••"
                                     minLength={6}
                                 />
@@ -138,7 +140,7 @@ const AuthPage = () => {
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium shadow-lg shadow-indigo-500/30 transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center"
+                            className="w-full py-2.5 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-semibold transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center"
                         >
                             {isLoading ? (
                                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -155,7 +157,7 @@ const AuthPage = () => {
                                 setIsLogin(!isLogin);
                                 setError('');
                             }}
-                            className="font-medium text-indigo-600 hover:text-indigo-500 transition-colors"
+                            className="font-semibold text-af-ink underline underline-offset-2 hover:opacity-70 transition-opacity"
                         >
                             {isLogin ? 'Sign up' : 'Log in'}
                         </button>
