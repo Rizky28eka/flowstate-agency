@@ -1,10 +1,10 @@
 import { Router, Request, Response } from 'express';
-import { authMiddleware } from '../../shared/middleware/auth';
+import { authMiddleware, requireStaff } from '../../shared/middleware/auth';
 import { query } from '../../shared/infra/database';
 import { anthropic, AI_MODEL } from './anthropicClient';
 
 const router = Router();
-router.use(authMiddleware);
+router.use(authMiddleware, requireStaff);
 
 // ─── 1. AI Project Scoping ────────────────────────────────────────────────────
 // POST /api/ai/scope-project

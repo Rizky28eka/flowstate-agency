@@ -32,6 +32,25 @@ api.interceptors.response.use(
     }
 );
 
+export interface ProjectInput {
+    name: string;
+    description?: string;
+    client_id?: number | '';
+    status?: 'In Progress' | 'Completed' | 'On Hold' | 'Cancelled';
+    progress?: number;
+    budget?: number | '';
+}
+
+export interface TaskInput {
+    title: string;
+    description?: string;
+    priority?: 'Low' | 'Medium' | 'High' | 'Urgent';
+    status?: 'Backlog' | 'To Do' | 'In Progress' | 'Review' | 'Done';
+    assigned_to?: number | '';
+    due_date?: string;
+    estimated_hours?: number | '';
+}
+
 export const authAPI = {
     register: (data: { email: string; password: string; name: string }) =>
         api.post('/auth/register', data),
@@ -46,18 +65,18 @@ export const authAPI = {
 export const projectsAPI = {
     getAll: () => api.get('/projects'),
     getById: (id: number) => api.get(`/projects/${id}`),
-    create: (data: { name: string; description?: string; client?: string; status?: 'Planning' | 'In Progress' | 'Completed'; start_date?: string; end_date?: string; progress?: number; budget?: number }) => api.post('/projects', data),
-    update: (id: number, data: { name?: string; description?: string; client?: string; status?: 'Planning' | 'In Progress' | 'Completed'; start_date?: string; end_date?: string; progress?: number; budget?: number }) => api.put(`/projects/${id}`, data),
+    create: (data: ProjectInput) => api.post('/projects', data),
+    update: (id: number, data: Partial<ProjectInput>) => api.put(`/projects/${id}`, data),
     delete: (id: number) => api.delete(`/projects/${id}`),
     getTasks: (id: number) => api.get(`/projects/${id}/tasks`),
-    createTask: (id: number, data: { title: string; description?: string; priority: 'Low' | 'Medium' | 'High' | 'Urgent'; status?: 'Backlog' | 'To Do' | 'In Progress' | 'Review' | 'Done'; due_date?: string; assignee_id?: number }) => api.post(`/projects/${id}/tasks`, data),
+    createTask: (id: number, data: TaskInput) => api.post(`/projects/${id}/tasks`, data),
     startTimer: (id: number) => api.post(`/tasks/${id}/timer/start`),
     stopTimer: (id: number) => api.post(`/tasks/${id}/timer/stop`),
     getTimerStatus: (id: number) => api.get(`/tasks/${id}/timer/status`),
 };
 
 export const tasksAPI = {
-    update: (id: number, data: { title?: string; description?: string; priority?: 'Low' | 'Medium' | 'High' | 'Urgent'; status?: 'Backlog' | 'To Do' | 'In Progress' | 'Review' | 'Done'; due_date?: string; assignee_id?: number }) => api.put(`/tasks/${id}`, data),
+    update: (id: number, data: Partial<TaskInput>) => api.put(`/tasks/${id}`, data),
     delete: (id: number) => api.delete(`/tasks/${id}`),
 };
 
@@ -65,6 +84,8 @@ export const clientsAPI = {
     getAll: () => api.get('/clients'),
     getById: (id: number) => api.get(`/clients/${id}`),
     create: (data: { name: string; email: string }) => api.post('/clients', data),
+    update: (id: number, data: { name: string; email: string }) => api.put(`/clients/${id}`, data),
+    delete: (id: number) => api.delete(`/clients/${id}`),
 };
 
 export const usersAPI = {
@@ -76,11 +97,14 @@ export const invoicesAPI = {
     getAll: () => api.get('/invoices'),
     getById: (id: number) => api.get(`/invoices/${id}`),
     create: (data: { project_id: number; client_id: number; invoice_number: string; amount: number; due_date: string }) => api.post('/invoices', data),
+    updateStatus: (id: number, status: string) => api.put(`/invoices/${id}/status`, { status }),
 };
 
 export const quotationsAPI = {
     getAll: () => api.get('/quotations'),
     create: (data: { client_id: number; title: string; description: string; amount: number }) => api.post('/quotations', data),
+    update: (id: number, data: { client_id: number; title: string; description: string; amount: number }) => api.put(`/quotations/${id}`, data),
+    delete: (id: number) => api.delete(`/quotations/${id}`),
     updateStatus: (id: number, status: string) => api.put(`/quotations/${id}/status`, { status }),
     convertToProject: (id: number) => api.post(`/quotations/${id}/convert`),
 };

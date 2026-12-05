@@ -2,14 +2,14 @@ import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { query } from '../../shared/infra/database';
-import { authMiddleware, AuthRequest } from '../../shared/middleware/auth';
+import { authMiddleware, jwtSecret, AuthRequest } from '../../shared/middleware/auth';
 
 const router = Router();
 
 // POST /api/auth/register
 router.post('/register', async (req: Request, res: Response) => {
     try {
-        const { email, password, name, role = 'member' } = req.body;
+        const { email, password, name } = req.body;
 
         // Validation
         if (!email || !password || !name) {
@@ -32,7 +32,7 @@ router.post('/register', async (req: Request, res: Response) => {
         // Create user
         const result = await query(
             'INSERT INTO users (email, password_hash, name, role) VALUES ($1, $2, $3, $4) RETURNING id, email, name, role, created_at',
-            [email, passwordHash, name, role]
+            [email, passwordHash, name, 'client']
         );
 
         const user = result.rows[0];
@@ -40,7 +40,7 @@ router.post('/register', async (req: Request, res: Response) => {
         // Generate JWT
         const token = jwt.sign(
             { userId: user.id, role: user.role },
-            process.env.JWT_SECRET || 'supersecretkey',
+            jwtSecret(),
             { expiresIn: '7d' }
         );
 
@@ -96,7 +96,7 @@ router.post('/login', async (req: Request, res: Response) => {
         // Generate JWT
         const token = jwt.sign(
             { userId: user.id, role: user.role },
-            process.env.JWT_SECRET || 'supersecretkey',
+            jwtSecret(),
             { expiresIn: '7d' }
         );
 

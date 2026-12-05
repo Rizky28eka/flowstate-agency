@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Plus, Search, FileText, Download, Filter, MoreVertical, Loader2, Sparkles, Mail } from 'lucide-react'
+import { Plus, Search, FileText, Download, Loader2, Sparkles, Mail } from 'lucide-react'
 import { invoicesAPI, projectsAPI } from '../services/api'
 import { DashboardLayout } from '../components/layout/DashboardLayout'
+import { useIsAdmin } from '../context/useIsAdmin'
+import { printInvoice } from '../services/printInvoice'
 import { Modal } from '../components/shared/Modal'
 import { AIInsightsCard } from '../components/ai/AIInsightsCard'
 import { AIEmailModal } from '../components/ai/AIEmailModal'
@@ -21,6 +23,9 @@ export default function InvoicesPage() {
     const [invoices, setInvoices] = useState<Invoice[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+
+    const [statusFilter, setStatusFilter] = useState('');
+    const isAdmin = useIsAdmin();
 
     // Modal states
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -78,19 +83,29 @@ export default function InvoicesPage() {
         }
     };
 
+    const changeStatus = async (id: number, status: string) => {
+        try {
+            await invoicesAPI.updateStatus(id, status);
+            fetchData();
+        } catch {
+            window.alert('Failed to update invoice status.');
+        }
+    };
+
     const filteredInvoices = invoices.filter(inv =>
-        inv.invoice_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        inv.client_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        inv.project_name.toLowerCase().includes(searchTerm.toLowerCase())
+        (!statusFilter || inv.status === statusFilter) &&
+        [inv.invoice_number, inv.client_name, inv.project_name]
+            .some(value => (value ?? '').toLowerCase().includes(searchTerm.toLowerCase()))
     );
 
     return (
         <DashboardLayout>
-            <div className="flex justify-between items-end mb-8 text-left">
+            <div className="flex flex-wrap gap-4 justify-between items-end mb-8 text-left">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-900">Invoices</h1>
                     <p className="text-slate-500 mt-1">Track payments and manage billing for your agency projects.</p>
                 </div>
+                {isAdmin && (
                 <button
                     onClick={() => setIsModalOpen(true)}
                     className="flex items-center gap-2 px-4 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-medium shadow-sm transition-colors"
@@ -98,6 +113,8 @@ export default function InvoicesPage() {
                     <Plus className="w-4 h-4" />
                     New Invoice
                 </button>
+
+                )}
             </div>
 
             {/* AI Insights Card */}
@@ -121,14 +138,19 @@ export default function InvoicesPage() {
                         className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand transition-all"
                     />
                 </div>
-                <button className="flex items-center gap-2 px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
-                    <Filter className="w-4 h-4" />
-                    Filters
-                </button>
+                <select
+                    aria-label="Filter by status"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 bg-white"
+                >
+                    <option value="">All statuses</option>
+                    {['Pending', 'Paid', 'Overdue', 'Cancelled'].map(s => <option key={s}>{s}</option>)}
+                </select>
             </div>
 
             {/* Invoices Table */}
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
                 <table className="w-full text-left">
                     <thead>
                         <tr className="bg-slate-50 border-b border-slate-200">
@@ -191,12 +213,23 @@ export default function InvoicesPage() {
                                                     <Mail size={18} />
                                                 </button>
                                             )}
-                                            <button className="p-1.5 text-slate-400 hover:text-af-brand transition-colors">
+                                            <button
+                                                onClick={() => printInvoice(invoice)}
+                                                className="p-1.5 text-slate-400 hover:text-af-brand transition-colors"
+                                                title="Print or save as PDF"
+                                            >
                                                 <Download size={18} />
                                             </button>
-                                            <button className="p-1.5 text-slate-400 hover:text-slate-600 transition-colors">
-                                                <MoreVertical size={18} />
-                                            </button>
+                                            {isAdmin && (
+                                                <select
+                                                    aria-label={`Status of ${invoice.invoice_number}`}
+                                                    value={invoice.status}
+                                                    onChange={(e) => changeStatus(invoice.id, e.target.value)}
+                                                    className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white text-slate-600"
+                                                >
+                                                    {['Pending', 'Paid', 'Overdue', 'Cancelled'].map(s => <option key={s}>{s}</option>)}
+                                                </select>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>

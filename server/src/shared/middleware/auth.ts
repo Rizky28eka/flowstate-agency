@@ -1,6 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 
+export const jwtSecret = () => {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) throw new Error('JWT_SECRET is not set');
+    return secret;
+};
+
 export interface AuthRequest extends Request {
     userId?: number;
     userRole?: string;
@@ -14,7 +20,7 @@ export const authMiddleware = (req: AuthRequest, res: Response, next: NextFuncti
             return res.status(401).json({ error: 'Authentication required' });
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'supersecretkey') as {
+        const decoded = jwt.verify(token, jwtSecret()) as {
             userId: number;
             role: string;
         };
@@ -35,3 +41,6 @@ export const requireRole = (roles: string[]) => {
         next();
     };
 };
+
+export const requireStaff = requireRole(['superadmin', 'admin', 'member']);
+export const requireAdmin = requireRole(['superadmin', 'admin']);

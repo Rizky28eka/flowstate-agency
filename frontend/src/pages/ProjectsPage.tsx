@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { projectsAPI, clientsAPI } from '../services/api'
 import { DashboardLayout } from '../components/layout/DashboardLayout'
 import { Modal } from '../components/shared/Modal'
+import { rupiah } from '../services/format'
 import type { Project } from '../types'
 
 interface ClientOption {
@@ -26,7 +27,7 @@ export default function ProjectsPage() {
         description: string;
         client_id: string;
         budget: string;
-        status: 'Planning' | 'In Progress' | 'Completed';
+        status: 'In Progress' | 'Completed' | 'On Hold';
     }>({
         name: '',
         description: '',
@@ -64,7 +65,7 @@ export default function ProjectsPage() {
             await projectsAPI.create({
                 name: formData.name,
                 description: formData.description,
-                client: formData.client_id ? clients.find(c => c.id === parseInt(formData.client_id))?.name || '' : '',
+                client_id: formData.client_id ? parseInt(formData.client_id) : '',
                 status: formData.status,
                 budget: formData.budget ? parseFloat(formData.budget) : undefined,
             });
@@ -85,7 +86,7 @@ export default function ProjectsPage() {
 
     return (
         <DashboardLayout>
-            <div className="flex justify-between items-end mb-8 text-left">
+            <div className="flex flex-wrap gap-4 justify-between items-end mb-8 text-left">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-900">Projects</h1>
                     <p className="text-slate-500 mt-1">Manage all your active and archived agency projects.</p>
@@ -114,7 +115,7 @@ export default function ProjectsPage() {
             </div>
 
             {/* Project Table */}
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
                 <table className="w-full text-left">
                     <thead>
                         <tr className="bg-slate-50 border-b border-slate-200">
@@ -140,7 +141,7 @@ export default function ProjectsPage() {
                                 <tr
                                     key={project.id}
                                     className="hover:bg-slate-50 transition-colors group cursor-pointer text-left"
-                                    onClick={() => navigate(`/ projects / ${project.id} `)}
+                                    onClick={() => navigate(`/projects/${project.id}`)}
                                 >
                                     <td className="px-6 py-4">
                                         <div className="flex flex-col">
@@ -157,7 +158,7 @@ export default function ProjectsPage() {
                                         </div>
                                     </td>
                                     <td className="px-6 py-4 text-left">
-                                        <span className={`text - [10px] px - 2 py - 0.5 rounded - full font - bold uppercase tracking - wider ${project.status === 'Completed' ? 'bg-green-50 text-green-700 border border-green-100' :
+                                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${project.status === 'Completed' ? 'bg-green-50 text-green-700 border border-green-100' :
                                             project.status === 'In Progress' ? 'bg-blue-50 text-blue-700 border border-blue-100' :
                                                 'bg-slate-50 text-slate-500 border border-slate-100'
                                             } `}>
@@ -167,13 +168,13 @@ export default function ProjectsPage() {
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
                                             <div className="w-20 bg-slate-100 rounded-full h-1.5 overflow-hidden">
-                                                <div className="bg-af-brand h-1.5 rounded-full" style={{ width: `${project.progress}% ` }}></div>
+                                                <div className="bg-af-brand h-1.5 rounded-full" style={{ width: `${project.progress}%` }}></div>
                                             </div>
                                             <span className="text-xs font-bold text-slate-900">{project.progress}%</span>
                                         </div>
                                     </td>
                                     <td className="px-6 py-4">
-                                        <span className="text-sm font-medium text-slate-700">${project.budget?.toLocaleString() || '0'}</span>
+                                        <span className="text-sm font-medium text-slate-700">{rupiah(project.budget)}</span>
                                     </td>
                                     <td className="px-6 py-4 text-right">
                                         <button className="text-slate-400 group-hover:text-af-brand transition-colors">
@@ -240,7 +241,7 @@ export default function ProjectsPage() {
                             </select>
                         </div>
                         <div className="space-y-1">
-                            <label className="text-sm font-semibold text-slate-700">Budget ($)</label>
+                            <label className="text-sm font-semibold text-slate-700">Budget (Rp)</label>
                             <input
                                 type="number"
                                 className="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/30 focus:border-af-brand outline-none transition-all"

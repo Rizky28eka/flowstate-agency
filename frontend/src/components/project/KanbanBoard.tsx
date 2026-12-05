@@ -7,7 +7,9 @@ import { twMerge } from 'tailwind-merge';
 
 interface KanbanBoardProps {
     tasks: Task[];
-    onTaskUpdate: () => void; // Callback to refresh data
+    onTaskUpdate: () => void | Promise<void>; // Callback to refresh data
+    onAdd: (status: Task['status']) => void;
+    onEdit: (task: Task) => void;
 }
 
 const COLUMNS: { id: Task['status']; label: string; color: string }[] = [
@@ -80,7 +82,7 @@ const TimerButton = ({ taskId, onUpdate }: { taskId: number, onUpdate: () => voi
     );
 };
 
-export default function KanbanBoard({ tasks, onTaskUpdate }: KanbanBoardProps) {
+export default function KanbanBoard({ tasks, onTaskUpdate, onAdd, onEdit }: KanbanBoardProps) {
     const [draggedTaskId, setDraggedTaskId] = useState<number | null>(null);
     const [optimisticTasks, setOptimisticTasks] = useState<Record<number, Task>>({});
     const [isDragging, setIsDragging] = useState(false);
@@ -138,10 +140,11 @@ export default function KanbanBoard({ tasks, onTaskUpdate }: KanbanBoardProps) {
 
         try {
             await tasksAPI.update(draggedTaskId, { status: targetStatus });
-            onTaskUpdate(); // Sync with server eventually
+            await onTaskUpdate();
         } catch (error) {
             console.error("Failed to move task", error);
-            // Revert on failure - remove the optimistic update
+        } finally {
+            // The server copy is authoritative again, so later edits are not masked.
             setOptimisticTasks(prev => {
                 const newOptimisticTasks = { ...prev };
                 delete newOptimisticTasks[draggedTaskId];
@@ -172,7 +175,7 @@ export default function KanbanBoard({ tasks, onTaskUpdate }: KanbanBoardProps) {
                                 {getTasksByStatus(col.id).length}
                             </span>
                         </div>
-                        <button className="text-gray-400 hover:text-gray-700">
+                        <button onClick={() => onAdd(col.id)} aria-label={`Add task to ${col.label}`} className="text-gray-400 hover:text-gray-700">
                             <Plus size={16} />
                         </button>
                     </div>
@@ -196,7 +199,7 @@ export default function KanbanBoard({ tasks, onTaskUpdate }: KanbanBoardProps) {
                                         </span>
                                         <TimerButton taskId={task.id} onUpdate={onTaskUpdate} />
                                     </div>
-                                    <button className="text-gray-300 hover:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`} className="text-gray-400 hover:text-gray-700">
                                         <MoreHorizontal size={16} />
                                     </button>
                                 </div>
@@ -213,10 +216,10 @@ export default function KanbanBoard({ tasks, onTaskUpdate }: KanbanBoardProps) {
                                                 <span>{new Date(task.due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
                                             </div>
                                         )}
-                                        {task.actual_hours != null && task.actual_hours > 0 && (
+                                        {Number(task.actual_hours) > 0 && (
                                             <div className="flex items-center gap-1 text-af-brand text-[10px] font-bold">
                                                 <Clock size={12} />
-                                                <span>{task.actual_hours.toFixed(1)}h</span>
+                                                <span>{Number(task.actual_hours).toFixed(1)}h</span>
                                             </div>
                                         )}
                                     </div>

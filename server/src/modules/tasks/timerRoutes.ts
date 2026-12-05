@@ -1,10 +1,10 @@
 import { Router, Request, Response } from 'express';
 import { query } from '../../shared/infra/database';
-import { authMiddleware, AuthRequest } from '../../shared/middleware/auth';
+import { authMiddleware, requireStaff, AuthRequest } from '../../shared/middleware/auth';
 
 const router = Router();
 
-router.use(authMiddleware);
+router.use(authMiddleware, requireStaff);
 
 // POST /api/tasks/:id/timer/start
 router.post('/:id/timer/start', async (req: AuthRequest, res: Response) => {

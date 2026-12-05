@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Plus, ArrowRight, Search } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { projectsAPI } from '../services/api'
+import { projectsAPI, invoicesAPI } from '../services/api'
 import { DashboardLayout } from '../components/layout/DashboardLayout'
+import { rupiah } from '../services/format'
 import type { Project } from '../types'
 
 function Dashboard() {
@@ -10,6 +11,10 @@ function Dashboard() {
     const [projects, setProjects] = useState<Project[]>([]);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
+    const [invoices, setInvoices] = useState<{ status: string; amount: string }[]>([]);
+
+    const unpaid = invoices.filter(i => i.status === 'Pending' || i.status === 'Overdue');
+    const sum = (list: { amount: string }[]) => list.reduce((total, i) => total + Number(i.amount), 0);
 
     useEffect(() => {
         // Check health status
@@ -33,16 +38,19 @@ function Dashboard() {
         };
 
         fetchProjects();
+        invoicesAPI.getAll()
+            .then(response => setInvoices(response.data || []))
+            .catch(error => console.error('Failed to fetch invoices:', error));
     }, [])
 
     return (
         <DashboardLayout>
-            <div className="flex justify-between items-end mb-8">
+            <div className="flex flex-wrap gap-4 justify-between items-end mb-8">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
                     <p className="text-slate-500 mt-1">Welcome back, here's what's happening today.</p>
                 </div>
-                <button className="flex items-center gap-2 px-4 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-medium shadow-sm transition-colors">
+                <button onClick={() => navigate('/projects')} className="flex items-center gap-2 px-4 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-medium shadow-sm transition-colors">
                     <Plus className="w-4 h-4" />
                     New Project
                 </button>
@@ -55,10 +63,10 @@ function Dashboard() {
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
                 {[
-                    { label: 'Active Projects', value: (projects?.length ?? 0).toString() },
-                    { label: 'Pending Invoices', value: '3' },
-                    { label: 'Revenue (Jan)', value: '$12,450' },
-                    { label: 'Avg. Turnaround', value: '14 days' },
+                    { label: 'Active Projects', value: String(projects.filter(p => p.status === 'In Progress').length) },
+                    { label: 'Unpaid Invoices', value: String(unpaid.length) },
+                    { label: 'Outstanding', value: rupiah(sum(unpaid)) },
+                    { label: 'Revenue Collected', value: rupiah(sum(invoices.filter(i => i.status === 'Paid'))) },
                 ].map((stat, i) => (
                     <div key={i} className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 text-left">
                         <p className="text-sm text-slate-500 font-medium">{stat.label}</p>

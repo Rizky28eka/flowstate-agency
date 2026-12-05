@@ -1,10 +1,10 @@
 import { Router, Request, Response } from 'express';
 import { query } from '../../shared/infra/database';
-import { authMiddleware } from '../../shared/middleware/auth';
+import { authMiddleware, requireStaff } from '../../shared/middleware/auth';
 
 const router = Router();
 
-router.use(authMiddleware);
+router.use(authMiddleware, requireStaff);
 
 // GET /api/users/staff (Get all users who can be assigned tasks)
 router.get('/staff', async (req: Request, res: Response) => {

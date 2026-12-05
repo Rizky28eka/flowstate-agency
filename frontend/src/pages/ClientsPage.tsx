@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Plus, Search, Mail, MoreVertical, ExternalLink, Loader2 } from 'lucide-react'
+import { Plus, Search, Mail, Trash2, Pencil, Loader2 } from 'lucide-react'
 import { clientsAPI } from '../services/api'
 import { DashboardLayout } from '../components/layout/DashboardLayout'
 import { Users } from 'lucide-react'
+import { useIsAdmin } from '../context/useIsAdmin'
 import { Modal } from '../components/shared/Modal'
 
 interface Client {
@@ -18,6 +19,9 @@ export default function ClientsPage() {
     const [clients, setClients] = useState<Client[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+
+    const isAdmin = useIsAdmin();
+    const [editingId, setEditingId] = useState<number | null>(null);
 
     // Modal states
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -41,12 +45,29 @@ export default function ClientsPage() {
         fetchClients();
     }, []);
 
+    const openForm = (client?: Client) => {
+        setEditingId(client?.id ?? null);
+        setFormData({ name: client?.name ?? '', email: client?.email ?? '' });
+        setError('');
+        setIsModalOpen(true);
+    };
+
+    const handleDelete = async (client: Client) => {
+        if (!window.confirm(`Delete ${client.name}?`)) return;
+        try {
+            await clientsAPI.delete(client.id);
+            fetchClients();
+        } catch (err) {
+            window.alert((err as { response?: { data?: { error?: string } } }).response?.data?.error || 'Failed to delete client');
+        }
+    };
+
     const handleAddClient = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
         setIsSubmitting(true);
         try {
-            await clientsAPI.create(formData);
+            await (editingId ? clientsAPI.update(editingId, formData) : clientsAPI.create(formData));
             setIsModalOpen(false);
             setFormData({ name: '', email: '' });
             fetchClients();
@@ -64,18 +85,20 @@ export default function ClientsPage() {
 
     return (
         <DashboardLayout>
-            <div className="flex justify-between items-end mb-8">
+            <div className="flex flex-wrap gap-4 justify-between items-end mb-8">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-900">Clients</h1>
                     <p className="text-slate-500 mt-1">Manage your customer relationships and contact details.</p>
                 </div>
+                {isAdmin && (
                 <button
-                    onClick={() => setIsModalOpen(true)}
+                    onClick={() => openForm()}
                     className="flex items-center gap-2 px-4 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-medium shadow-sm transition-colors"
                 >
                     <Plus className="w-4 h-4" />
                     Add Client
                 </button>
+                )}
             </div>
 
             {/* Filter Bar */}
@@ -121,9 +144,11 @@ export default function ClientsPage() {
                                         client.name[0]
                                     )}
                                 </div>
-                                <button className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-lg transition-colors">
-                                    <MoreVertical size={18} />
-                                </button>
+                                {isAdmin && (
+                                    <button onClick={() => handleDelete(client)} aria-label={`Delete ${client.name}`} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-slate-50 rounded-lg transition-colors">
+                                        <Trash2 size={18} />
+                                    </button>
+                                )}
                             </div>
 
                             <h3 className="font-bold text-slate-900 group-hover:text-af-brand transition-colors mb-1">{client.name}</h3>
@@ -133,14 +158,16 @@ export default function ClientsPage() {
                             </div>
 
                             <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-50">
-                                <button className="flex items-center justify-center gap-2 px-3 py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold rounded-lg transition-colors">
+                                <a href={`mailto:${client.email}`} className="flex items-center justify-center gap-2 px-3 py-2 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold rounded-lg transition-colors">
                                     <Mail size={14} />
                                     Email
-                                </button>
-                                <button className="flex items-center justify-center gap-2 px-3 py-2 bg-slate-50 hover:bg-af-brand/10 hover:text-af-ink text-slate-600 text-xs font-semibold rounded-lg transition-colors">
-                                    <ExternalLink size={14} />
-                                    Profile
-                                </button>
+                                </a>
+                                {isAdmin && (
+                                    <button onClick={() => openForm(client)} className="flex items-center justify-center gap-2 px-3 py-2 bg-slate-50 hover:bg-af-brand/10 hover:text-af-ink text-slate-600 text-xs font-semibold rounded-lg transition-colors">
+                                        <Pencil size={14} />
+                                        Edit
+                                    </button>
+                                )}
                             </div>
                         </div>
                     ))
@@ -151,12 +178,12 @@ export default function ClientsPage() {
                         </div>
                         <h3 className="text-lg font-bold text-slate-900">No clients found</h3>
                         <p className="text-slate-500 mt-1">Try adjusting your search or add a new client.</p>
-                        <button
-                            onClick={() => setIsModalOpen(true)}
+                        {isAdmin && <button
+                            onClick={() => openForm()}
                             className="mt-6 text-af-ink font-bold hover:opacity-70"
                         >
                             Add your first client
-                        </button>
+                        </button>}
                     </div>
                 )}
             </div>
@@ -165,7 +192,7 @@ export default function ClientsPage() {
             <Modal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
-                title="Add New Client"
+                title={editingId ? 'Edit Client' : 'Add New Client'}
             >
                 <form onSubmit={handleAddClient} className="space-y-4">
                     {error && (
@@ -208,7 +235,7 @@ export default function ClientsPage() {
                             disabled={isSubmitting}
                             className="flex-1 px-4 py-2 bg-af-brand text-af-ink font-semibold rounded-lg hover:bg-af-branddim transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                         >
-                            {isSubmitting ? <Loader2 className="animate-spin w-4 h-4" /> : 'Create Client'}
+                            {isSubmitting ? <Loader2 className="animate-spin w-4 h-4" /> : editingId ? 'Save Changes' : 'Create Client'}
                         </button>
                     </div>
                 </form>

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { DashboardSidebar } from './DashboardSidebar'
 import { DashboardHeader } from './DashboardHeader'
 
@@ -7,13 +7,15 @@ interface DashboardLayoutProps {
 }
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
+    const [menuOpen, setMenuOpen] = useState(false);
+
     return (
         <div className="flex min-h-screen bg-slate-50 text-slate-900 font-sans">
-            <DashboardSidebar />
+            <DashboardSidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
 
-            <main className="flex-1 pl-64">
-                <DashboardHeader />
-                <div className="p-8 max-w-7xl mx-auto">
+            <main className="flex-1 min-w-0 lg:pl-64">
+                <DashboardHeader onOpenMenu={() => setMenuOpen(true)} />
+                <div className="p-4 sm:p-8 max-w-7xl mx-auto">
                     {children}
                 </div>
             </main>

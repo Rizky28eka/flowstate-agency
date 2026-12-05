@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
-import { Plus, Search, FileText, Send, CheckCircle, XCircle, Rocket, Loader2, ArrowRight, Sparkles } from 'lucide-react'
+import { Plus, Search, FileText, Send, CheckCircle, XCircle, Rocket, Loader2, ArrowRight, Sparkles, Pencil, Trash2 } from 'lucide-react'
 import { quotationsAPI, clientsAPI } from '../services/api'
 import { DashboardLayout } from '../components/layout/DashboardLayout'
 import { Modal } from '../components/shared/Modal'
 import { AIQuotationModal } from '../components/ai/AIQuotationModal'
+import { errorMessage, rupiah } from '../services/format'
 import { useNavigate } from 'react-router-dom'
 
 interface Quotation {
@@ -14,6 +15,8 @@ interface Quotation {
     amount: number;
     status: 'Draft' | 'Sent' | 'Accepted' | 'Rejected';
     created_at: string;
+    client_id: number;
+    project_id: number | null;
 }
 
 export default function QuotationsPage() {
@@ -33,6 +36,30 @@ export default function QuotationsPage() {
         amount: ''
     });
     const [error, setError] = useState('');
+    const [editingId, setEditingId] = useState<number | null>(null);
+
+    const openForm = (q?: Quotation) => {
+        setEditingId(q?.id ?? null);
+        setFormData({
+            client_id: q ? String(q.client_id) : '',
+            title: q?.title ?? '',
+            description: q?.description ?? '',
+            amount: q ? String(Number(q.amount)) : '',
+        });
+        setError('');
+        setIsModalOpen(true);
+    };
+
+    const handleDelete = async (q: Quotation) => {
+        if (!window.confirm(`Delete ${q.title}?`)) return;
+        try {
+            await quotationsAPI.delete(q.id);
+            fetchData();
+        } catch (err) {
+            window.alert(errorMessage(err, 'Failed to delete quotation'));
+        }
+    };
+
     const [aiQuotationOpen, setAiQuotationOpen] = useState(false);
 
     const fetchData = async () => {
@@ -60,13 +87,13 @@ export default function QuotationsPage() {
         setError('');
         setIsSubmitting(true);
         try {
-            await quotationsAPI.create({
+            const data = {
                 ...formData,
                 client_id: parseInt(formData.client_id),
                 amount: parseFloat(formData.amount)
-            });
+            };
+            await (editingId ? quotationsAPI.update(editingId, data) : quotationsAPI.create(data));
             setIsModalOpen(false);
-            setFormData({ client_id: '', title: '', description: '', amount: '' });
             fetchData();
         } catch (err) {
             setError((err as { response?: { data?: { error?: string } } }).response?.data?.error || 'Failed to create quotation');
@@ -82,7 +109,7 @@ export default function QuotationsPage() {
             navigate(`/projects/${res.data.project.id}`);
         } catch (error) {
             console.error('Failed to convert:', error);
-            alert('Failed to convert quotation.');
+            alert(errorMessage(error, 'Failed to convert quotation'));
         }
     };
 
@@ -91,18 +118,18 @@ export default function QuotationsPage() {
             await quotationsAPI.updateStatus(id, status);
             fetchData();
         } catch (error) {
-            console.error('Failed to update status:', error);
+            window.alert(errorMessage(error, 'Failed to update status'));
         }
     };
 
     const filteredQuotations = quotations.filter(q =>
         q.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        q.client_name.toLowerCase().includes(searchTerm.toLowerCase())
+        (q.client_name ?? '').toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     return (
         <DashboardLayout>
-            <div className="flex justify-between items-end mb-8 text-left">
+            <div className="flex flex-wrap gap-4 justify-between items-end mb-8 text-left">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-900">Quotations</h1>
                     <p className="text-slate-500 mt-1">Create and manage professional proposals for your clients.</p>
@@ -116,7 +143,7 @@ export default function QuotationsPage() {
                         AI Generate
                     </button>
                     <button
-                        onClick={() => setIsModalOpen(true)}
+                        onClick={() => openForm()}
                         className="flex items-center gap-2 px-4 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-medium shadow-sm transition-colors"
                     >
                         <Plus className="w-4 h-4" />
@@ -156,7 +183,7 @@ export default function QuotationsPage() {
                                     }`}>
                                     {q.status}
                                 </span>
-                                <span className="text-lg font-bold text-slate-900">${q.amount.toLocaleString()}</span>
+                                <span className="text-lg font-bold text-slate-900">{rupiah(q.amount)}</span>
                             </div>
 
                             <h3 className="font-bold text-slate-900 text-lg mb-1 group-hover:text-af-brand transition-colors uppercase tracking-tight">{q.title}</h3>
@@ -195,7 +222,12 @@ export default function QuotationsPage() {
                                             </button>
                                         </>
                                     )}
-                                    {q.status === 'Accepted' && (
+                                    {q.project_id && (
+                                        <button onClick={() => navigate(`/projects/${q.project_id}`)} className="flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-af-ink">
+                                            View project <ArrowRight size={14} />
+                                        </button>
+                                    )}
+                                    {q.status === 'Accepted' && !q.project_id && (
                                         <button
                                             onClick={() => handleConvertToProject(q.id)}
                                             className="flex items-center gap-2 px-3 py-1.5 bg-af-brand text-af-ink text-xs font-bold rounded-lg hover:bg-af-branddim transition-all shadow-sm shadow-af-brand/20"
@@ -205,9 +237,18 @@ export default function QuotationsPage() {
                                         </button>
                                     )}
                                 </div>
-                                <button className="text-slate-300 group-hover:text-slate-900 transition-colors">
-                                    <ArrowRight size={20} />
-                                </button>
+                                <div className="flex gap-1">
+                                    {q.status === 'Draft' && (
+                                        <button onClick={() => openForm(q)} aria-label={`Edit ${q.title}`} className="p-2 text-slate-400 hover:text-slate-900">
+                                            <Pencil size={18} />
+                                        </button>
+                                    )}
+                                    {(q.status === 'Draft' || q.status === 'Rejected') && (
+                                        <button onClick={() => handleDelete(q)} aria-label={`Delete ${q.title}`} className="p-2 text-slate-400 hover:text-red-600">
+                                            <Trash2 size={18} />
+                                        </button>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     ))
@@ -217,7 +258,7 @@ export default function QuotationsPage() {
                         <h3 className="text-lg font-bold text-slate-900 mb-1">No Proposals Yet</h3>
                         <p className="text-slate-500 max-w-xs mb-6">Create professional quotations to win more projects.</p>
                         <button
-                            onClick={() => setIsModalOpen(true)}
+                            onClick={() => openForm()}
                             className="px-6 py-2 bg-white border border-slate-200 rounded-xl font-bold text-af-ink hover:bg-af-brand/10 transition-all shadow-sm"
                         >
                             Start First Proposal
@@ -230,7 +271,7 @@ export default function QuotationsPage() {
             <Modal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
-                title="Create New Proposal"
+                title={editingId ? 'Edit Proposal' : 'Create New Proposal'}
             >
                 <form onSubmit={handleCreateQuotation} className="space-y-4 text-left">
                     {error && (
@@ -273,7 +314,7 @@ export default function QuotationsPage() {
                         />
                     </div>
                     <div className="space-y-1">
-                        <label className="text-sm font-semibold text-slate-700">Proposed Amount ($)</label>
+                        <label className="text-sm font-semibold text-slate-700">Proposed Amount (Rp)</label>
                         <input
                             required
                             type="number"
@@ -296,7 +337,7 @@ export default function QuotationsPage() {
                             disabled={isSubmitting}
                             className="flex-1 px-4 py-2 bg-af-brand text-af-ink font-semibold rounded-lg hover:bg-af-branddim transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                         >
-                            {isSubmitting ? <Loader2 className="animate-spin w-4 h-4" /> : 'Create Proposal'}
+                            {isSubmitting ? <Loader2 className="animate-spin w-4 h-4" /> : editingId ? 'Save Changes' : 'Create Proposal'}
                         </button>
                     </div>
                 </form>

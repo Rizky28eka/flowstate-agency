@@ -2,7 +2,6 @@ import {
     LayoutDashboard,
     FolderKanban,
     Users,
-    Settings,
     LogOut,
     FileText,
     Receipt
@@ -35,7 +34,7 @@ const Logo = () => (
     </svg>
 );
 
-export function DashboardSidebar() {
+export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
     const { logout } = useAuth();
     const location = useLocation();
 
@@ -45,11 +44,12 @@ export function DashboardSidebar() {
         { icon: <FileText size={20} />, label: 'Quotations', path: '/quotations' },
         { icon: <Receipt size={20} />, label: 'Invoices', path: '/invoices' },
         { icon: <Users size={20} />, label: 'Clients', path: '/clients' },
-        { icon: <Settings size={20} />, label: 'Settings', path: '/settings' },
     ];
 
     return (
-        <aside className="fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 z-50 flex flex-col">
+        <>
+        {open && <div className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden" onClick={onClose} />}
+        <aside className={`fixed inset-y-0 left-0 w-64 bg-white border-r border-slate-200 z-50 flex flex-col transition-transform lg:translate-x-0 lg:visible ${open ? 'translate-x-0' : '-translate-x-full invisible'}`}>
             <div className="h-16 flex items-center px-6 border-b border-slate-100">
                 <Link to="/dashboard" className="flex items-center gap-2.5">
                     <Logo />
@@ -77,5 +77,6 @@ export function DashboardSidebar() {
                 </button>
             </div>
         </aside>
+        </>
     );
 }

@@ -8,6 +8,9 @@ import { Modal } from '../components/shared/Modal'
 import { AIScopeModal } from '../components/ai/AIScopeModal'
 import { AIReportModal } from '../components/ai/AIReportModal'
 import { AIPrioritizeModal } from '../components/ai/AIPrioritizeModal'
+import { EditProjectModal } from '../components/project/EditProjectModal'
+import { errorMessage, rupiah } from '../services/format'
+import { tasksAPI } from '../services/api'
 import type { Project, Task, User } from '../types'
 
 function ProjectDetail() {
@@ -29,6 +32,46 @@ function ProjectDetail() {
         due_date: ''
     });
     const [error, setError] = useState('');
+
+    const [editingTask, setEditingTask] = useState<Task | null>(null);
+    const [editingProject, setEditingProject] = useState(false);
+    const [taskStatus, setTaskStatus] = useState<Task['status']>('To Do');
+
+    const openTask = (task: Task | null, status: Task['status'] = 'To Do') => {
+        setEditingTask(task);
+        setTaskStatus(task?.status ?? status);
+        setFormData({
+            title: task?.title ?? '',
+            description: task?.description ?? '',
+            priority: task?.priority ?? 'Medium',
+            assigned_to: task?.assigned_to ? String(task.assigned_to) : '',
+            due_date: task?.due_date?.slice(0, 10) ?? '',
+        });
+        setError('');
+        setIsModalOpen(true);
+    };
+
+    const deleteTask = async () => {
+        if (!editingTask || !window.confirm(`Delete ${editingTask.title}?`)) return;
+        try {
+            await tasksAPI.delete(editingTask.id);
+            setIsModalOpen(false);
+            fetchData();
+        } catch (err) {
+            setError(errorMessage(err, 'Failed to delete task'));
+        }
+    };
+
+    const addScopedTasks = async (scoped: { title: string; description: string; estimated_hours: number; priority: string }[]) => {
+        try {
+            for (const task of scoped) {
+                await projectsAPI.createTask(Number(id), { ...task, priority: task.priority as Task['priority'] });
+            }
+        } catch (err) {
+            window.alert(errorMessage(err, 'Some tasks could not be added'));
+        }
+        fetchData();
+    };
 
     // AI Modal states
     const [aiScopeOpen, setAiScopeOpen] = useState(false);
@@ -54,7 +97,6 @@ function ProjectDetail() {
     }, [id]);
 
     useEffect(() => {
-        setLoading(true);
         fetchData();
     }, [fetchData]);
 
@@ -64,15 +106,16 @@ function ProjectDetail() {
         setError('');
         setIsSubmitting(true);
         try {
-            await projectsAPI.createTask(parseInt(id), {
+            const data = {
                 ...formData,
-                assignee_id: formData.assigned_to ? parseInt(formData.assigned_to) : undefined
-            });
+                status: taskStatus,
+                assigned_to: formData.assigned_to ? parseInt(formData.assigned_to) : '' as const,
+            };
+            await (editingTask ? tasksAPI.update(editingTask.id, data) : projectsAPI.createTask(parseInt(id), data));
             setIsModalOpen(false);
-            setFormData({ title: '', description: '', priority: 'Medium', assigned_to: '', due_date: '' });
             fetchData();
         } catch (err) {
-            setError((err as { response?: { data?: { error?: string } } }).response?.data?.error || 'Failed to create task');
+            setError((err as { response?: { data?: { error?: string } } }).response?.data?.error || 'Failed to save task');
         } finally {
             setIsSubmitting(false);
         }
@@ -150,11 +193,15 @@ function ProjectDetail() {
                             <Sparkles size={16} />
                             AI Scope
                         </button>
-                        <button className="p-2 text-slate-400 hover:text-slate-600 bg-white border border-slate-200 rounded-lg">
+                        <button
+                            onClick={() => setEditingProject(true)}
+                            aria-label="Edit project"
+                            className="p-2 text-slate-400 hover:text-slate-600 bg-white border border-slate-200 rounded-lg"
+                        >
                             <MoreVertical size={20} />
                         </button>
                         <button
-                            onClick={() => setIsModalOpen(true)}
+                            onClick={() => openTask(null)}
                             className="flex items-center gap-2 px-4 py-2 bg-af-brand hover:bg-af-branddim text-af-ink rounded-lg font-medium shadow-sm transition-colors"
                         >
                             <Plus size={18} />
@@ -181,7 +228,7 @@ function ProjectDetail() {
                 </div>
                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                     <p className="text-sm text-slate-500 font-medium mb-1">Budget</p>
-                    <p className="text-lg font-semibold text-slate-900">${project.budget?.toLocaleString() || '0'}</p>
+                    <p className="text-lg font-semibold text-slate-900">{rupiah(project.budget)}</p>
                 </div>
             </div>
 
@@ -196,13 +243,13 @@ function ProjectDetail() {
 
                 <div className="flex-1 overflow-hidden">
                     {tasks.length > 0 ? (
-                        <KanbanBoard tasks={tasks} onTaskUpdate={fetchData} />
+                        <KanbanBoard tasks={tasks} onTaskUpdate={fetchData} onAdd={(status) => openTask(null, status)} onEdit={(task) => openTask(task)} />
                     ) : (
                         <div className="h-full bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl flex flex-col items-center justify-center text-center p-12">
                             <CheckCircle2 className="w-12 h-12 text-slate-300 mb-3" />
                             <p className="text-slate-500 font-medium">No tasks assigned to this project yet.</p>
                             <button
-                                onClick={() => setIsModalOpen(true)}
+                                onClick={() => openTask(null)}
                                 className="mt-2 text-af-ink text-sm font-semibold hover:opacity-70"
                             >
                                 Create your first task
@@ -216,7 +263,7 @@ function ProjectDetail() {
             <Modal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
-                title="Create New Task"
+                title={editingTask ? 'Edit Task' : 'Create New Task'}
             >
                 <form onSubmit={handleCreateTask} className="space-y-4 text-left">
                     {error && (
@@ -281,6 +328,9 @@ function ProjectDetail() {
                             onChange={(e) => setFormData({ ...formData, due_date: e.target.value })}
                         />
                     </div>
+                    {editingTask && (
+                        <button type="button" onClick={deleteTask} className="text-sm font-semibold text-red-600">Delete task</button>
+                    )}
                     <div className="pt-4 flex gap-3">
                         <button
                             type="button"
@@ -294,16 +344,21 @@ function ProjectDetail() {
                             disabled={isSubmitting}
                             className="flex-1 px-4 py-2 bg-af-brand text-af-ink font-semibold rounded-lg hover:bg-af-branddim transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                         >
-                            {isSubmitting ? <Loader2 className="animate-spin w-4 h-4" /> : 'Create Task'}
+                            {isSubmitting ? <Loader2 className="animate-spin w-4 h-4" /> : editingTask ? 'Save Changes' : 'Create Task'}
                         </button>
                     </div>
                 </form>
             </Modal>
 
+            {editingProject && (
+                <EditProjectModal project={project} onClose={() => setEditingProject(false)} onSaved={fetchData} />
+            )}
+
             {/* AI Modals */}
             <AIScopeModal
                 isOpen={aiScopeOpen}
                 onClose={() => setAiScopeOpen(false)}
+                onApply={addScopedTasks}
             />
             {aiReportOpen && id && (
                 <AIReportModal
