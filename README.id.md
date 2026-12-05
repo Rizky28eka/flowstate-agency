@@ -33,7 +33,7 @@
 - Halaman Team untuk membuat akun, mengubah role, menonaktifkan, dan mereset password.
 - Portal klien: proyek sendiri, setujui atau tolak quotation, dan invoice.
 
-**AI (butuh API key Anthropic)**
+**AI (butuh API key Gemini)**
 - Scoping proyek, draf quotation, prioritas task, laporan, chat, dan draf email.
 
 ## Tangkapan layar
@@ -50,7 +50,7 @@ Tangkapan layar memakai **data contoh** dari uji lokal. Antarmuka bisa bercampur
 flowchart LR
     B["Browser<br/>React + Vite"] -- "REST /api" --> E["Express API<br/>auth and roles"]
     E --> D[("PostgreSQL")]
-    E --> A["Anthropic API"]
+    E --> A["Gemini API"]
 ```
 
 ## Teknologi
@@ -60,7 +60,7 @@ flowchart LR
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router |
 | Backend | Node.js, Express, TypeScript, JWT, bcrypt |
 | Database | PostgreSQL |
-| AI | Anthropic SDK |
+| AI | Gemini API |
 
 ## Memulai
 

@@ -39,7 +39,7 @@ export function AIScopeModal({ isOpen, onClose, onApply }: AIScopeModalProps) {
             const res = await aiAPI.scopeProject(description);
             setResult(res.data);
         } catch {
-            setError('Gagal generate scope. Pastikan ANTHROPIC_API_KEY sudah diset.');
+            setError('Gagal generate scope. Pastikan GEMINI_API_KEY sudah diset.');
         } finally {
             setLoading(false);
         }

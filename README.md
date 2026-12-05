@@ -33,7 +33,7 @@
 - Team page to create accounts, change roles, deactivate and reset passwords.
 - Client portal: own projects, quotations to approve or reject, and invoices.
 
-**AI (needs an Anthropic API key)**
+**AI (needs a Gemini API key)**
 - Project scoping, quotation drafts, task prioritisation, reports, chat and email drafts.
 
 ## Screenshots
@@ -50,7 +50,7 @@ Screenshots use **demo data** from a local run. The interface may mix Indonesian
 flowchart LR
     B["Browser<br/>React + Vite"] -- "REST /api" --> E["Express API<br/>auth and roles"]
     E --> D[("PostgreSQL")]
-    E --> A["Anthropic API"]
+    E --> A["Gemini API"]
 ```
 
 ## Tech stack
@@ -60,7 +60,7 @@ flowchart LR
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router |
 | Backend | Node.js, Express, TypeScript, JWT, bcrypt |
 | Database | PostgreSQL |
-| AI | Anthropic SDK |
+| AI | Gemini API |
 
 ## Getting started
 

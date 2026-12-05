@@ -2,7 +2,7 @@ import { Router, Request, Response } from 'express';
 import { authMiddleware, requireStaff } from '../../shared/middleware/auth';
 import { hourlyLimit } from '../../shared/middleware/limit';
 import { query } from '../../shared/infra/database';
-import { anthropic, aiReady, AI_MODEL } from './anthropicClient';
+import { aiReady, generateJson, stream } from './gemini';
 
 const router = Router();
 router.use(authMiddleware, requireStaff, (_req, res, next) => (aiReady() ? next() : res.status(503).json({ error: 'AI belum diaktifkan di server ini' })), hourlyLimit(Number(process.env.AI_HOURLY_LIMIT) || 30));
@@ -16,12 +16,7 @@ router.post('/scope-project', async (req: Request, res: Response) => {
     if (!description) return res.status(400).json({ error: 'description is required' });
 
     try {
-        const message = await anthropic.messages.create({
-            model: AI_MODEL,
-            max_tokens: 1500,
-            messages: [{
-                role: 'user',
-                content: `Kamu adalah konsultan agency software profesional. Berdasarkan deskripsi project berikut, buat breakdown lengkap dalam format JSON.
+        const answer = await generateJson(`Kamu adalah konsultan agency software profesional. Berdasarkan deskripsi project berikut, buat breakdown lengkap dalam format JSON.
 
 Deskripsi project: "${description}"
 
@@ -41,15 +36,9 @@ Jawab HANYA dengan JSON valid (tanpa markdown, tanpa penjelasan):
     "phases": [{ "name": string, "duration_weeks": number }]
   },
   "risks": [string]
-}`
-            }]
-        });
+}`, 3000);
 
-        const content = message.content[0];
-        if (content.type !== 'text') return res.status(500).json({ error: 'Invalid AI response' });
-
-        const parsed = JSON.parse(content.text.trim());
-        res.json(parsed);
+        res.json(answer);
     } catch (err) {
         console.error('[AI scope-project]', err);
         res.status(500).json({ error: 'AI request failed' });
@@ -67,12 +56,7 @@ router.post('/generate-quotation', async (req: Request, res: Response) => {
     }
 
     try {
-        const message = await anthropic.messages.create({
-            model: AI_MODEL,
-            max_tokens: 2000,
-            messages: [{
-                role: 'user',
-                content: `Buat dokumen quotation profesional untuk agency software dalam format JSON.
+        const answer = await generateJson(`Buat dokumen quotation profesional untuk agency software dalam format JSON.
 
 Data:
 - Client: ${client_name}
@@ -96,15 +80,9 @@ Jawab HANYA dengan JSON valid:
   "validity_days": number,
   "terms_and_conditions": [string],
   "notes": string
-}`
-            }]
-        });
+}`, 4000);
 
-        const content = message.content[0];
-        if (content.type !== 'text') return res.status(500).json({ error: 'Invalid AI response' });
-
-        const parsed = JSON.parse(content.text.trim());
-        res.json(parsed);
+        res.json(answer);
     } catch (err) {
         console.error('[AI generate-quotation]', err);
         res.status(500).json({ error: 'AI request failed' });
@@ -140,12 +118,7 @@ router.post('/prioritize-tasks', async (req: Request, res: Response) => {
         const tasks = tasksResult.rows;
         if (tasks.length === 0) return res.json({ prioritized: [], reasoning: 'Tidak ada task aktif' });
 
-        const message = await anthropic.messages.create({
-            model: AI_MODEL,
-            max_tokens: 1500,
-            messages: [{
-                role: 'user',
-                content: `Kamu adalah project manager profesional. Analisis tasks berikut dan buat rekomendasi prioritas.
+        const answer = await generateJson(`Kamu adalah project manager profesional. Analisis tasks berikut dan buat rekomendasi prioritas.
 
 Tasks saat ini:
 ${JSON.stringify(tasks.map(t => ({
@@ -174,15 +147,9 @@ Jawab HANYA dengan JSON valid:
   ],
   "summary": string,
   "warnings": [string]
-}`
-            }]
-        });
+}`, 3000);
 
-        const content = message.content[0];
-        if (content.type !== 'text') return res.status(500).json({ error: 'Invalid AI response' });
-
-        const parsed = JSON.parse(content.text.trim());
-        res.json(parsed);
+        res.json(answer);
     } catch (err) {
         console.error('[AI prioritize-tasks]', err);
         res.status(500).json({ error: 'AI request failed' });
@@ -226,23 +193,19 @@ Data terkini dari sistem:
     res.flushHeaders();
 
     try {
-        const stream = anthropic.messages.stream({
-            model: AI_MODEL,
-            max_tokens: 1000,
-            system: `Kamu adalah AI assistant untuk AgencyFlow, platform manajemen project agency.
+        await stream(
+            messages.slice(-10),
+            {
+                maxTokens: 1000,
+                system: `Kamu adalah AI assistant untuk AgencyFlow, platform manajemen project agency.
 Kamu memiliki akses ke data real-time dari sistem:
 ${dbContext}
 ${context ? `\nKonteks tambahan: ${context}` : ''}
 
 Jawab pertanyaan user dengan akurat berdasarkan data di atas. Gunakan Bahasa Indonesia. Jawab ringkas tapi informatif.`,
-            messages: messages.slice(-10),
-        });
-
-        for await (const chunk of stream) {
-            if (chunk.type === 'content_block_delta' && chunk.delta.type === 'text_delta') {
-                res.write(`data: ${JSON.stringify({ text: chunk.delta.text })}\n\n`);
-            }
-        }
+            },
+            (text) => res.write(`data: ${JSON.stringify({ text })}\n\n`),
+        );
         res.write('data: [DONE]\n\n');
         res.end();
     } catch (err) {
@@ -287,12 +250,7 @@ router.post('/generate-report/:projectId', async (req: Request, res: Response) =
         const totalPaid = invoices.filter(i => i.status === 'Paid').reduce((s, i) => s + parseFloat(i.amount || 0), 0);
         const totalHours = timeLogs.reduce((s, l) => s + (l.duration_minutes || 0), 0) / 60;
 
-        const message = await anthropic.messages.create({
-            model: AI_MODEL,
-            max_tokens: 2000,
-            messages: [{
-                role: 'user',
-                content: `Buat laporan progress project profesional untuk klien dalam format JSON.
+        const answer = await generateJson(`Buat laporan progress project profesional untuk klien dalam format JSON.
 
 Data Project:
 - Nama: ${project.name}
@@ -322,17 +280,12 @@ Jawab HANYA dengan JSON valid:
   "recommendations": [string],
   "overall_health": "On Track"|"At Risk"|"Behind Schedule"|"Completed",
   "health_reason": string
-}`
-            }]
-        });
-
-        const content = message.content[0];
-        if (content.type !== 'text') return res.status(500).json({ error: 'Invalid AI response' });
+}`, 4000);
 
         res.json({
             project_name: project.name,
             generated_at: new Date().toISOString(),
-            ...JSON.parse(content.text.trim())
+            ...answer
         });
     } catch (err) {
         console.error('[AI generate-report]', err);
@@ -357,12 +310,7 @@ router.get("/invoice-insights", async (_req: Request, res: Response) => {
         const invoices = invoicesResult.rows;
         if (invoices.length === 0) return res.json({ anomalies: [], recommendations: [], stats: {} });
 
-        const message = await anthropic.messages.create({
-            model: AI_MODEL,
-            max_tokens: 1200,
-            messages: [{
-                role: 'user',
-                content: `Analisis data invoice berikut dan identifikasi anomali, risiko, serta rekomendasi.
+        const answer = await generateJson(`Analisis data invoice berikut dan identifikasi anomali, risiko, serta rekomendasi.
 
 Tanggal hari ini: ${new Date().toISOString().split('T')[0]}
 
@@ -403,14 +351,9 @@ Jawab HANYA dengan JSON valid:
   ],
   "recommendations": [string],
   "overall_health": "Healthy"|"Warning"|"Critical"
-}`
-            }]
-        });
+}`, 2400);
 
-        const content = message.content[0];
-        if (content.type !== 'text') return res.status(500).json({ error: 'Invalid AI response' });
-
-        res.json(JSON.parse(content.text.trim()));
+        res.json(answer);
     } catch (err) {
         console.error('[AI invoice-insights]', err);
         res.status(500).json({ error: 'AI request failed' });
@@ -443,12 +386,7 @@ Progress: ${data.progress}%, Status: ${data.status}, Next milestone: ${data.next
     if (!prompt) return res.status(400).json({ error: 'Invalid email type' });
 
     try {
-        const message = await anthropic.messages.create({
-            model: AI_MODEL,
-            max_tokens: 1000,
-            messages: [{
-                role: 'user',
-                content: `${prompt}
+        const answer = await generateJson(`${prompt}
 
 Perusahaan pengirim: AgencyFlow Digital Agency
 Gunakan Bahasa Indonesia yang profesional.
@@ -462,14 +400,9 @@ Jawab HANYA dengan JSON valid:
   "signature": string,
   "tone": "formal"|"friendly"|"urgent",
   "tips": string
-}`
-            }]
-        });
+}`, 2000);
 
-        const content = message.content[0];
-        if (content.type !== 'text') return res.status(500).json({ error: 'Invalid AI response' });
-
-        res.json(JSON.parse(content.text.trim()));
+        res.json(answer);
     } catch (err) {
         console.error('[AI draft-email]', err);
         res.status(500).json({ error: 'AI request failed' });
