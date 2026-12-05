@@ -1,0 +1,14 @@
+[Unit]
+Description=AgencyFlow API
+After=network.target postgresql.service
+
+[Service]
+User=agencyflow
+WorkingDirectory=/var/www/agencyflow/server
+EnvironmentFile=/etc/agencyflow.env
+ExecStart=/usr/bin/node dist/index.js
+Restart=on-failure
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -73,6 +73,7 @@ npm ci --ignore-scripts
 
 createdb agencyflow
 psql -d agencyflow -f server/src/db/schema.sql
+psql -d agencyflow -f server/src/db/seed.sql   # sample data, local only
 cp server/.env.example server/.env
 
 npm run dev   # web :5173, API :5001
@@ -84,7 +85,7 @@ Buat `server/.env` dari `server/.env.example`; `JWT_SECRET` wajib diisi. Daftar 
 psql -d agencyflow -c "UPDATE users SET role='superadmin' WHERE email='kamu@example.com';"
 ```
 
-`schema.sql` juga mengisi data dan akun contoh. Jangan dipakai apa adanya di produksi. Test: `npm test` di dalam `server/` dengan database sekali pakai.
+`seed.sql` mengisi data dan akun contoh; jangan dimuat di produksi. Test: `npm test` di dalam `server/` dengan database sekali pakai.
 
 ## Status
 

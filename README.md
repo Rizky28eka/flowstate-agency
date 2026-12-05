@@ -73,6 +73,7 @@ npm ci --ignore-scripts
 
 createdb agencyflow
 psql -d agencyflow -f server/src/db/schema.sql
+psql -d agencyflow -f server/src/db/seed.sql   # sample data, local only
 cp server/.env.example server/.env
 
 npm run dev   # web :5173, API :5001
@@ -84,7 +85,7 @@ Create `server/.env` from `server/.env.example`; `JWT_SECRET` is required. Regis
 psql -d agencyflow -c "UPDATE users SET role='superadmin' WHERE email='you@example.com';"
 ```
 
-`schema.sql` also inserts sample data and sample accounts. Do not use it as is in production. Tests: `npm test` inside `server/` against a disposable database.
+`seed.sql` adds sample data and accounts; never load it in production. Tests: `npm test` inside `server/` against a disposable database.
 
 ## Status
 
