@@ -44,6 +44,7 @@ import userRoutes from './modules/users/routes';
 import invoiceRoutes from './modules/invoices/routes';
 import quotationRoutes from './modules/quotations/routes';
 import aiRoutes from './modules/ai/routes';
+import portalRoutes from './modules/portal/routes';
 
 app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
@@ -54,5 +55,6 @@ app.use('/api/users', userRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/quotations', quotationRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/portal', portalRoutes);
 
 export { httpServer, io };

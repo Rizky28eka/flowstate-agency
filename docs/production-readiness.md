@@ -10,13 +10,13 @@
 - Dashboard memakai angka asli; sidebar responsif; pencarian dan notifikasi tiruan di header dihapus.
 - Halaman Team (admin: buat akun, ubah role, nonaktifkan, reset password) dan Settings (nama, password).
 - Role dibaca dari database tiap request; password minimal 8 karakter; kredensial demo hanya tampil saat development.
+- Portal klien: proyek, quotation (setujui/tolak), dan invoice milik sendiri. Password klien diatur admin di halaman Team.
 
 ## Belum
 - [ ] Quotation: item per baris, PDF, kirim email
 - [ ] Drag Kanban, timer, edit proyek dan task: uji di browser
 - [ ] Reset password mandiri lewat email (butuh layanan email); cabut token lama setelah ganti password
 - [ ] Ganti password akun contoh di schema.sql sebelum produksi (jangan seed di produksi)
-- [ ] Portal klien
 - [ ] Pencarian global dan notifikasi (bila memang dibutuhkan)
 - [ ] Notifikasi realtime
 - [ ] Fitur AI: uji dengan API key

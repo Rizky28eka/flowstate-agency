@@ -7,6 +7,7 @@ import ProjectsPage from './pages/ProjectsPage';
 import ClientsPage from './pages/ClientsPage';
 import InvoicesPage from './pages/InvoicesPage';
 import QuotationsPage from './pages/QuotationsPage';
+import PortalPage from './pages/PortalPage';
 import SettingsPage from './pages/SettingsPage';
 import TeamPage from './pages/TeamPage';
 import ProtectedRoute from './components/shared/ProtectedRoute';
@@ -69,6 +70,7 @@ function App() {
           />
           <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
           <Route path="/team" element={<ProtectedRoute><TeamPage /></ProtectedRoute>} />
+          <Route path="/portal" element={<PortalPage />} />
           {/* Catch all redirect to home */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

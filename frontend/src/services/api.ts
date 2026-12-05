@@ -92,6 +92,11 @@ export const clientsAPI = {
     delete: (id: number) => api.delete(`/clients/${id}`),
 };
 
+export const portalAPI = {
+    get: () => api.get('/portal'),
+    decide: (id: number, status: 'Accepted' | 'Rejected') => api.put(`/portal/quotations/${id}`, { status }),
+};
+
 export const usersAPI = {
     getStaff: () => api.get('/users/staff'),
     getAll: () => api.get('/users'),

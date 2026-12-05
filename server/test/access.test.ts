@@ -162,3 +162,27 @@ test('users change their own password only with the current one', async () => {
     assert.equal((await change('password123')).status, 204);
     assert.equal((await call('POST', '/auth/login', undefined, { email, password: 'password456' })).status, 200);
 });
+
+test('clients see and decide only their own sent quotations', async () => {
+    assert.equal((await call('GET', '/portal', 'member')).status, 403);
+
+    const make = async (client_id: number) => {
+        const created = await call('POST', '/quotations', 'member', { client_id, title: 'Portal', description: '', amount: 10 });
+        return ((await created.json()) as { id: number }).id;
+    };
+    const mine = await make(5);
+    const theirs = await make(6);
+    const decide = (id: number) => call('PUT', `/portal/quotations/${id}`, 'client', { status: 'Accepted' });
+
+    assert.equal((await decide(mine)).status, 404);
+    await call('PUT', `/quotations/${mine}/status`, 'member', { status: 'Sent' });
+    await call('PUT', `/quotations/${theirs}/status`, 'member', { status: 'Sent' });
+
+    const portal = (await (await call('GET', '/portal', 'client')).json()) as { quotations: { id: number }[] };
+    const ids = portal.quotations.map((q) => q.id);
+    assert.ok(ids.includes(mine));
+    assert.ok(!ids.includes(theirs));
+
+    assert.equal((await decide(theirs)).status, 404);
+    assert.equal((await decide(mine)).status, 200);
+});
