@@ -44,7 +44,7 @@ const call = async (action: string, payload: string) => {
         });
         if (response.ok) return response;
         last = `Gemini answered ${response.status}`;
-        if (![401, 403, 429].includes(response.status) && response.status < 500) break;
+        if (![401, 402, 403, 429].includes(response.status) && response.status < 500) break;
     }
     throw new Error(last);
 };

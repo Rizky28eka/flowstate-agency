@@ -25,7 +25,7 @@ test('gemini moves to the next key on quota, keeps keys out of the URL, and pars
         (url, options) => {
             assert.ok(!url.includes('first') && !url.includes('second'));
             used.push(options.headers['x-goog-api-key']);
-            return used.length === 1 ? new Response('{}', { status: 429 }) : Response.json(answer('{"ok":true}'));
+            return used.length === 1 ? new Response('{}', { status: 402 }) : Response.json(answer('{"ok":true}'));
         },
         async () => assert.deepEqual(await generateJson('x', 10), { ok: true }),
     );
