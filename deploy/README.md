@@ -15,3 +15,9 @@ Dipakai untuk pemasangan di VPS.
 
 Setelah menarik kode baru: `npm ci --ignore-scripts && npm run build`, **jalankan lagi** `psql -f server/src/db/schema.sql`
 (aman diulang), `systemctl restart agencyflow`. Opsional: `CORS_ORIGIN`, `AI_HOURLY_LIMIT` (bawaan 30).
+
+## Cadangan
+
+`install -m 755 deploy/backup.sh /usr/local/bin/agencyflow-backup`, salin `agencyflow-backup.{service,timer}` ke
+`/etc/systemd/system/`, lalu `systemctl enable --now agencyflow-backup.timer`. Cadangan disimpan 14 hari di
+`/var/backups/agencyflow` dan tiap kali diuji pulih. Cadangan masih satu server: salin juga ke tempat lain.

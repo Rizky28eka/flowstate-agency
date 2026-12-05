@@ -262,7 +262,7 @@ const LandingPage = () => {
           </Link>
 
           <div className="hidden md:flex items-center gap-7">
-            {['Features', 'Solutions', 'Pricing', 'Changelog', 'Status'].map(item => (
+            {['Features', 'Solutions'].map(item => (
               <a
                 key={item}
                 href={`#${item.toLowerCase()}`}
@@ -282,7 +282,7 @@ const LandingPage = () => {
               className="text-sm font-semibold px-4 py-1.5 rounded-full transition-all hover:opacity-90 active:scale-[0.98]"
               style={{ background: 'oklch(0.84 0.23 128)', color: 'black' }}
             >
-              Get started
+              Masuk
             </Link>
           </div>
         </div>
@@ -301,7 +301,7 @@ const LandingPage = () => {
               letterSpacing: '-0.03em',
             }}
           >
-            Platform terbaik untuk kelola<br />
+            Satu tempat untuk kelola<br />
             semua proyek agensi kamu.
           </motion.h1>
 
@@ -327,15 +327,8 @@ const LandingPage = () => {
               className="group flex items-center gap-1.5 text-sm font-semibold px-5 py-2.5 rounded-full transition-all hover:opacity-90 active:scale-[0.98]"
               style={{ background: 'oklch(0.84 0.23 128)', color: 'black' }}
             >
-              Start for free
+              Masuk
               <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-            <Link
-              to="/login"
-              className="text-sm font-semibold px-5 py-2.5 rounded-full transition-all hover:opacity-90 active:scale-[0.98]"
-              style={{ background: 'oklch(0.08 0 0)', color: 'white' }}
-            >
-              Lihat Demo
             </Link>
           </motion.div>
         </div>
@@ -369,30 +362,11 @@ const LandingPage = () => {
             style={{ background: 'linear-gradient(to bottom, oklch(1 0 0 / 0.08), transparent)' }}
           />
 
-          {/* Bottom overlay for social proof readability */}
-          <div
-            className="absolute bottom-0 inset-x-0 h-28 pointer-events-none"
-            style={{ background: 'linear-gradient(to top, oklch(0.08 0 0 / 0.5), transparent)' }}
-          />
-
           {/* Floating app screenshot */}
           <div className="relative z-10 mt-6 mx-auto px-5 sm:px-10 lg:px-16" style={{ maxWidth: 1000 }}>
             <AppScreenshot />
           </div>
 
-          {/* Social proof row inside landscape */}
-          <div className="relative z-10 absolute bottom-0 inset-x-0 pb-7 pt-4 text-center">
-            <p className="text-xs font-medium text-white/60 mb-4 tracking-widest uppercase">
-              Digunakan oleh tim dari
-            </p>
-            <div className="flex items-center justify-center gap-8 flex-wrap px-6">
-              {['Vimeo', 'Uber', 'Stripe', 'Google', 'Revolut'].map(name => (
-                <span key={name} className="text-sm font-bold text-white/70 hover:text-white transition-colors cursor-default font-display tracking-tight">
-                  {name}
-                </span>
-              ))}
-            </div>
-          </div>
         </div>
       </motion.div>
 
@@ -429,7 +403,7 @@ const LandingPage = () => {
             },
             {
               title: 'Client Portal',
-              desc: 'Klien bisa login, review progress, approve aset, dan bayar invoice — tanpa email bolak-balik.',
+              desc: 'Klien bisa login, melihat progres, menyetujui penawaran, dan melihat tagihan — tanpa email bolak-balik.',
               icon: (
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-5" style={{ background: 'oklch(0.60 0.15 220 / 0.12)' }}>
                   <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -504,32 +478,8 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* ── Testimonial ── */}
-      <section className="py-24">
-        <Reveal className="max-w-2xl mx-auto px-5 sm:px-8 text-center">
-          <blockquote
-            className="font-display font-bold text-af-ink text-balance leading-snug mb-7"
-            style={{ fontSize: 'clamp(1.3rem, 2.5vw, 1.8rem)', letterSpacing: '-0.02em' }}
-          >
-            "Kami potong waktu admin 40% di bulan pertama. Tim jadi lebih fokus ke deliverable, bukan ke spreadsheet."
-          </blockquote>
-          <div className="flex items-center justify-center gap-3">
-            <div
-              className="w-9 h-9 rounded-full border-2 flex items-center justify-center font-bold text-sm font-display"
-              style={{ borderColor: 'oklch(0.84 0.23 128)', color: 'oklch(0.42 0.15 128)', background: 'oklch(0.84 0.23 128 / 0.1)' }}
-            >
-              B
-            </div>
-            <div className="text-left">
-              <div className="text-sm font-semibold text-af-ink">Budi Santoso</div>
-              <div className="text-xs text-af-muted2">Direktur, PT Maju Digital</div>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
       {/* ── CTA ── */}
-      <section id="pricing" className="py-24 border-t border-af-line2">
+      <section id="mulai" className="py-24 border-t border-af-line2">
         <Reveal className="max-w-2xl mx-auto px-5 sm:px-8 text-center">
           <h2
             className="font-display font-bold text-af-ink text-balance mb-4"
@@ -538,7 +488,7 @@ const LandingPage = () => {
             Siap membawa agensi kamu ke level berikutnya?
           </h2>
           <p className="text-af-muted mb-8 text-pretty" style={{ fontSize: '1.05rem' }}>
-            Setup dalam 5 menit. Tidak perlu kartu kredit. Tidak ada kontrak panjang.
+            Masuk dengan akun yang dibuatkan admin agensimu.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
@@ -546,14 +496,8 @@ const LandingPage = () => {
               className="flex items-center gap-2 text-sm font-semibold px-6 py-3 rounded-full transition-all hover:opacity-90 active:scale-[0.98]"
               style={{ background: 'oklch(0.84 0.23 128)', color: 'black' }}
             >
-              Mulai Gratis Sekarang
+              Masuk Sekarang
               <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/login"
-              className="text-sm font-semibold px-6 py-3 rounded-full border border-af-line hover:border-af-surf2 text-af-muted hover:text-af-ink transition-all"
-            >
-              Lihat Demo →
             </Link>
           </div>
         </Reveal>
@@ -573,22 +517,6 @@ const LandingPage = () => {
               </p>
             </div>
 
-            {[
-              { title: 'Product', links: ['Features', 'Pricing', 'Changelog', 'Roadmap'] },
-              { title: 'Company', links: ['About', 'Blog', 'Careers', 'Contact'] },
-              { title: 'Legal', links: ['Privacy', 'Terms'] },
-            ].map(col => (
-              <div key={col.title}>
-                <h4 className="text-xs font-semibold text-af-muted uppercase tracking-widest mb-4">{col.title}</h4>
-                <ul className="space-y-2.5">
-                  {col.links.map(link => (
-                    <li key={link}>
-                      <a href="#" className="text-sm text-af-muted2 hover:text-af-muted transition-colors">{link}</a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
           </div>
 
           <div className="border-t border-af-line2 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">

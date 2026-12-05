@@ -66,6 +66,10 @@ export const authAPI = {
         api.get('/auth/me'),
 
     getConfig: () => api.get('/auth/config'),
+
+    forgotPassword: (email: string) => api.post('/auth/forgot', { email }),
+
+    resetPassword: (data: { token: string; password: string }) => api.post('/auth/reset', data),
 };
 
 export const projectsAPI = {

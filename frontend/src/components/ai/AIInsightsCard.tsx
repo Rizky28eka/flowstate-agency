@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Sparkles, Loader2, AlertTriangle, TrendingUp, CheckCircle2, RefreshCw, Mail } from 'lucide-react';
 import { aiAPI } from '../../services/api';
 import { AIEmailModal } from './AIEmailModal';
@@ -55,13 +55,11 @@ export function AIInsightsCard() {
             const res = await aiAPI.invoiceInsights();
             setInsights(res.data);
         } catch {
-            setError('Gagal load AI insights.');
+            setError('Analisis AI belum bisa dijalankan. Periksa apakah AI sudah diaktifkan di server.');
         } finally {
             setLoading(false);
         }
     };
-
-    useEffect(() => { fetchInsights(); }, []);
 
     if (loading) return (
         <div className="bg-white rounded-xl border border-slate-200 p-6 flex items-center justify-center gap-3 text-slate-400">
@@ -77,7 +75,14 @@ export function AIInsightsCard() {
         </div>
     );
 
-    if (!insights) return null;
+    // Runs only on request: every analysis sends invoice data to the AI provider and costs money.
+    if (!insights) return (
+        <div className="bg-white rounded-xl border border-slate-200 p-6">
+            <button onClick={fetchInsights} className="flex items-center gap-2 text-sm font-semibold text-af-ink hover:opacity-70">
+                <Sparkles className="w-4 h-4" /> Analisis tagihan dengan AI
+            </button>
+        </div>
+    );
 
     const healthConfig = HEALTH_CONFIG[insights.overall_health];
 

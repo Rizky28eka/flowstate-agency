@@ -1,0 +1,7 @@
+[Unit]
+Description=Cadangan database AgencyFlow
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/agencyflow-backup

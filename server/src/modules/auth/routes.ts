@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { dbError, isBlank } from '../../shared/utils/db';
 import { isStrongEnough, PASSWORD_RULE, SET_PASSWORD } from '../../shared/utils/password';
 import { query } from '../../shared/infra/database';
+import { mailReady } from '../../shared/infra/mail';
 import { normalizeEmail, text } from '../../shared/utils/input';
 import { authMiddleware, jwtSecret, AuthRequest } from '../../shared/middleware/auth';
 
@@ -16,7 +17,7 @@ const signToken = (userId: number) => jwt.sign({ userId }, jwtSecret(), { expire
 
 // GET /api/auth/config
 router.get('/config', (_req: Request, res: Response) => {
-    res.json({ registration: registrationOpen() });
+    res.json({ registration: registrationOpen(), passwordReset: mailReady() });
 });
 
 // POST /api/auth/register

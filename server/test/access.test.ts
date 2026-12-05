@@ -205,3 +205,34 @@ test('public registration is closed unless opened, and bad types do not crash th
     assert.equal((await call('POST', '/clients', 'admin', { name: 5, email: {} })).status, 400);
     assert.equal((await call('POST', '/invoices', 'admin', { project_id: 1, invoice_number: 5, amount: 1, due_date: '2027-01-01' })).status, 400);
 });
+
+test('password reset links work once and end older sessions', async () => {
+    const email = `reset-${Date.now()}@example.com`;
+    const registered = await call('POST', '/auth/register', undefined, { email, password: 'password123', name: 'Reset' });
+    const { token } = (await registered.json()) as { token: string };
+    assert.equal((await call('POST', '/auth/forgot', undefined, { email })).status, 503);
+
+    Object.assign(process.env, { RESEND_API_KEY: 'test', EMAIL_FROM: 'test@example.com', APP_URL: 'http://app.test' });
+    const realFetch = global.fetch;
+    let sent = '';
+    global.fetch = (async (url: any, options: any) => {
+        if (!String(url).startsWith('https://api.resend.com')) return realFetch(url, options);
+        sent = JSON.parse(options.body).text;
+        return new Response('{}');
+    }) as typeof fetch;
+    try {
+        assert.equal((await call('POST', '/auth/forgot', undefined, { email: 'nobody@example.com' })).status, 204);
+        await new Promise((resolve) => setTimeout(resolve, 1100));
+        assert.equal((await call('POST', '/auth/forgot', undefined, { email })).status, 204);
+        for (let i = 0; i < 50 && !sent; i += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+        const link = sent.match(/reset-password#([a-f0-9]{64})/)?.[1];
+        assert.ok(link);
+        assert.equal((await call('POST', '/auth/reset', undefined, { token: link, password: 'password789' })).status, 204);
+        assert.equal((await call('POST', '/auth/reset', undefined, { token: link, password: 'password000' })).status, 400);
+        assert.equal((await call('POST', '/auth/login', undefined, { email, password: 'password789' })).status, 200);
+        assert.equal((await fetch(`${base}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })).status, 401);
+    } finally {
+        global.fetch = realFetch;
+        delete process.env.RESEND_API_KEY;
+    }
+});

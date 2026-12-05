@@ -12,10 +12,22 @@ const AuthPage = () => {
     const [error, setError] = useState('');
     const { login, register, isLoading } = useAuth();
     const [canRegister, setCanRegister] = useState(false);
+    const [canReset, setCanReset] = useState(false);
+    const [notice, setNotice] = useState('');
 
     useEffect(() => {
-        authAPI.getConfig().then((response) => setCanRegister(response.data.registration)).catch(() => setCanRegister(false));
+        authAPI.getConfig().then((response) => {
+            setCanRegister(response.data.registration);
+            setCanReset(response.data.passwordReset);
+        }).catch(() => setCanRegister(false));
     }, []);
+
+    const forgot = async () => {
+        if (!email) return setError('Isi email dulu, lalu klik Lupa password.');
+        setError('');
+        await authAPI.forgotPassword(email).catch(() => undefined);
+        setNotice('Bila email itu terdaftar, tautan reset sudah dikirim.');
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -57,18 +69,12 @@ const AuthPage = () => {
                     </div>
                 </div>
 
-                <div className="relative z-10 space-y-6">
-                    <blockquote className="text-2xl font-medium leading-relaxed">
-                        "AgencyFlow has completely transformed how we manage our projects. The client portal alone has saved us countless hours of email back-and-forth."
-                    </blockquote>
-                    <div>
-                        <p className="font-semibold">Sarah Jenkins</p>
-                        <p className="text-slate-400">CEO, Creative Pulse</p>
-                    </div>
-                </div>
+                <p className="relative z-10 text-2xl font-medium leading-relaxed">
+                    Penawaran, proyek, task, dan tagihan dalam satu tempat, dengan portal terpisah untuk klien.
+                </p>
 
                 <div className="relative z-10 text-sm text-slate-500">
-                    © 2026 AgencyFlow Inc.
+                    © 2026 AgencyFlow
                 </div>
             </div>
 
@@ -142,6 +148,17 @@ const AuthPage = () => {
                                 <p className="text-xs text-slate-500">Must be at least 8 characters</p>
                             )}
                         </div>
+
+                        {isLogin && (
+                            <p className="text-sm text-slate-600">
+                                {canReset ? (
+                                    <button type="button" onClick={forgot} className="font-semibold underline underline-offset-2">Lupa password?</button>
+                                ) : (
+                                    'Lupa password? Minta admin menggantinya.'
+                                )}
+                                {notice && <span role="status" className="mt-2 block">{notice}</span>}
+                            </p>
+                        )}
 
                         <button
                             type="submit"

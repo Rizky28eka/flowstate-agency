@@ -22,6 +22,7 @@ app.get('/api/health', (_req, res) => {
 
 // Routes
 import authRoutes from './modules/auth/routes';
+import resetRoutes from './modules/auth/reset';
 import projectRoutes from './modules/projects/routes';
 import taskRoutes from './modules/tasks/routes';
 import timerRoutes from './modules/tasks/timerRoutes';
@@ -33,6 +34,7 @@ import aiRoutes from './modules/ai/routes';
 import portalRoutes from './modules/portal/routes';
 
 app.use('/api/auth', authRoutes);
+app.use('/api/auth', resetRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/tasks', timerRoutes);

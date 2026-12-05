@@ -10,6 +10,7 @@ import QuotationsPage from './pages/QuotationsPage';
 import PortalPage from './pages/PortalPage';
 import SettingsPage from './pages/SettingsPage';
 import TeamPage from './pages/TeamPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import ProtectedRoute from './components/shared/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 
@@ -71,6 +72,7 @@ function App() {
           <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
           <Route path="/team" element={<ProtectedRoute><TeamPage /></ProtectedRoute>} />
           <Route path="/portal" element={<PortalPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           {/* Catch all redirect to home */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
