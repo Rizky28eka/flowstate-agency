@@ -1,312 +1,105 @@
-# AgencyFlow - Integrated Project & Client Management Platform
+<div align="right">
 
-## 📖 Deskripsi Sistem
-AgencyFlow adalah platform Software as a Service (SaaS) yang dirancang khusus untuk agency software dan kreatif. Platform ini mengintegrasikan seluruh siklus hidup proyek—dari quotation, manajemen tugas, hingga invoicing—dalam satu ekosistem terpadu.
+**English** · [Bahasa Indonesia](README.id.md)
 
-Sistem ini dibangun untuk mengatasi masalah fragmentasi tools, kurangnya transparansi ke klien, dan inefisiensi administrasi yang sering dialami oleh agency.
+</div>
 
-## 🏗 Arsitektur Monorepo
-Project ini menggunakan arsitektur **Monorepo** untuk menyatukan Frontend dan Backend dalam satu repository. Hal ini memudahkan pengelolaan kode, sharing type definitions, dan deployment.
+# AgencyFlow — Agency Project and Client Management
 
-### Struktur Folder
+[![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev) [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org) [![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white)](https://expressjs.com) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+
+**AgencyFlow** brings quotations, projects, tasks and invoices of a software or creative agency into one web app, with a separate portal where clients follow their own work.
+
+## Table of contents
+
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Status](#status)
+- [Repository structure](#repository-structure)
+- [Author](#author)
+
+## Features
+
+**Work**
+- Quotations that move from Draft to Sent to Accepted or Rejected, and convert into a project once.
+- Projects with a Kanban board, task assignment and a work timer.
+- Invoices with status, filtering and print or save as PDF.
+
+**People**
+- Roles: superadmin, admin, member and client. New sign-ups are clients.
+- Team page to create accounts, change roles, deactivate and reset passwords.
+- Client portal: own projects, quotations to approve or reject, and invoices.
+
+**AI (needs an Anthropic API key)**
+- Project scoping, quotation drafts, task prioritisation, reports, chat and email drafts.
+
+## Screenshots
+
+Screenshots use **demo data** from a local run. The interface may mix Indonesian and English.
+
+| Dashboard | Quotations | Client portal |
+|---|---|---|
+| <img src="docs/screenshots/dashboard.jpg" alt="Dashboard" width="260" /> | <img src="docs/screenshots/quotations.jpg" alt="Quotations" width="260" /> | <img src="docs/screenshots/client-portal.jpg" alt="Client portal" width="260" /> |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    B["Browser<br/>React + Vite"] -- "REST /api" --> E["Express API<br/>auth and roles"]
+    E --> D[("PostgreSQL")]
+    E --> A["Anthropic API"]
 ```
-flowstate-agency/
-├── frontend/                 # React + Vite (Web App)
-│   ├── src/
-│   │   ├── components/       # Reusable UI Components
-│   │   ├── context/          # React Context (Auth, etc.)
-│   │   ├── pages/            # Page Components
-│   │   ├── services/         # API Integration Layer
-│   │   └── App.tsx           # Main Entry
-│   ├── package.json
-│   └── vite.config.ts
-├── server/                   # Node.js + Express (API)
-│   ├── src/
-│   │   ├── modules/          # Feature-based Modules
-│   │   │   ├── auth/         # Authentication (JWT)
-│   │   │   ├── projects/     # Project Management
-│   │   │   ├── clients/      # Client Management
-│   │   │   └── invoices/     # Invoicing
-│   │   ├── shared/           
-│   │   │   ├── middleware/   # Auth, RBAC
-│   │   │   ├── infra/        # Database Config
-│   │   │   └── utils/        # Helpers
-│   │   ├── db/               # SQL Schemas
-│   │   ├── app.ts            # Express Setup
-│   │   └── index.ts          # Server Entry
-│   ├── package.json
-│   └── tsconfig.json
-├── package.json              # Root Workspace Config
-└── README.md
-```
 
-## 🛠 Teknologi yang Digunakan
+## Tech stack
 
-### Frontend
-- **Framework**: React.js (TypeScript) + Vite
-- **Styling**: Tailwind CSS v4
-- **State Management**: Context API + Hooks
-- **Data Fetching**: Axios with Interceptors
-- **Real-time**: Socket.io Client (planned)
-- **Routing**: React Router v7
-- **Animations**: Framer Motion
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router |
+| Backend | Node.js, Express, TypeScript, JWT, bcrypt |
+| Database | PostgreSQL |
+| AI | Anthropic SDK |
 
-### Backend
-- **Runtime**: Node.js (TypeScript)
-- **Framework**: Express.js
-- **Database**: PostgreSQL (via `pg` driver)
-- **Authentication**: JWT (jsonwebtoken) + bcrypt
-- **Security**: Helmet, CORS
-- **Validation**: Zod (planned)
-- **Real-time**: Socket.io
-- **Logging**: Morgan
+## Getting started
 
-### Database Schema
-- **users**: Authentication & user management with RBAC
-- **projects**: Project tracking with client relations
-- **tasks**: Task management linked to projects
-- **invoices**: (planned)
-- **quotations**: (planned)
+Requirements: Node.js 20+ and PostgreSQL.
 
-## 🚀 Cara Setup dan Menjalankan Project
-
-### Prasyarat
-- Node.js (v18+)
-- PostgreSQL Database
-- npm atau yarn
-
-### Langkah-langkah
-
-#### 1. Clone & Install Dependencies
 ```bash
-# Install root dependencies
-npm install
+git clone https://github.com/Rizky28eka/flowstate-agency.git
+cd flowstate-agency
+npm ci --ignore-scripts
 
-# Install workspace dependencies (frontend + server)
-cd frontend && npm install
-cd ../server && npm install
-```
-
-#### 2. Setup Database
-Buat database PostgreSQL baru:
-```bash
 createdb agencyflow
-```
-
-Jalankan schema SQL untuk membuat tabel dan seed data:
-```bash
 psql -d agencyflow -f server/src/db/schema.sql
-```
-
-**PENTING**: Generate password hash yang benar untuk admin user:
-```bash
-cd server && npx ts-node src/scripts/generate-hash.ts
-```
-
-Copy hash yang dihasilkan, lalu update di database:
-```bash
-psql -d agencyflow -c "UPDATE users SET password_hash = 'PASTE_HASH_HERE' WHERE email = 'admin@agencyflow.com';"
-```
-
-#### 3. Konfigurasi Environment
-Buat file `.env` di folder `server/`:
-```bash
 cp server/.env.example server/.env
+
+npm run dev   # web :5173, API :5001
 ```
 
-Edit `server/.env` dengan kredensial database Anda:
-```env
-PORT=5001
-DATABASE_URL=postgresql://your_username@localhost:5432/agencyflow
-JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
-NODE_ENV=development
-```
+Create `server/.env` from `server/.env.example`; `JWT_SECRET` is required. Register in the app, then promote your account:
 
-**Catatan**: Ganti `your_username` dengan username PostgreSQL Anda (biasanya nama user Mac Anda).
-
-#### 4. Menjalankan Aplikasi (Development Mode)
-Dari root folder:
 ```bash
-npm run dev
+psql -d agencyflow -c "UPDATE users SET role='superadmin' WHERE email='you@example.com';"
 ```
 
-Atau jalankan secara terpisah:
-```bash
-# Terminal 1 - Backend
-cd server && npm run dev
+`schema.sql` also inserts sample data and sample accounts. Do not use it as is in production. Tests: `npm test` inside `server/` against a disposable database.
 
-# Terminal 2 - Frontend
-cd frontend && npm run dev
+## Status
+
+In development, **not production ready**. Remaining work is listed in [docs/production-readiness.md](docs/production-readiness.md): restricted CORS, rate limiting, production migrations, CI and a deployment guide.
+
+## Repository structure
+
+```text
+.
+├── frontend/   React web app
+├── server/     Express API and tests
+└── docs/       Notes and screenshots
 ```
 
-**Akses Aplikasi:**
-- Frontend: `http://localhost:5173`
-- Backend API: `http://localhost:5001`
+## Author
 
-#### 5. Login dengan Akun Demo
-Setelah menjalankan schema SQL, gunakan kredensial berikut:
-- **Email**: `admin@agencyflow.com`
-- **Password**: `admin123`
-
-## ✨ Fitur yang Sudah Diimplementasi
-
-### ✅ Authentication & Authorization
-- [x] User Registration dengan validasi
-- [x] User Login dengan JWT
-- [x] Password hashing dengan bcrypt
-- [x] Protected Routes (Frontend & Backend)
-- [x] Role-Based Access Control (RBAC)
-- [x] Token verification middleware
-- [x] Auto-logout on token expiry
-
-### ✅ User Interface
-- [x] Landing Page (Premium Design)
-- [x] Login/Register Page
-- [x] Dashboard Layout dengan Sidebar
-- [x] Responsive Design (Mobile-first)
-- [x] Dark mode ready styling
-
-### ✅ Project Management (Basic)
-- [x] View Projects List
-- [x] Project-User Relations
-- [ ] Create New Project (Coming Soon)
-- [ ] Edit Project (Coming Soon)
-- [ ] Delete Project (Coming Soon)
-- [ ] Kanban Board (Coming Soon)
-
-### 🔜 Fitur Berikutnya (Roadmap)
-1. **Task Management**: Kanban board, task assignment, time tracking
-2. **Client Portal**: Dedicated client view, file sharing, approval system
-3. **Quotation Builder**: Template-based quotation, one-click conversion to project
-4. **Invoicing**: Auto-generation, payment tracking, reminders
-5. **Real-time Collaboration**: WebSocket for live updates
-6. **File Management**: Upload, preview, version control
-7. **Reporting & Analytics**: Dashboard metrics, profitability reports
-
-## 🧪 Testing
-
-### Lint & Build
-```bash
-# Run linter
-npm run lint
-
-# Build production bundle
-npm run build
-```
-
-### Manual Testing
-1. Register akun baru di `/login`
-2. Login dengan akun yang dibuat
-3. Akses dashboard dan verifikasi data project muncul
-4. Logout dan verifikasi redirect ke login
-
-## 📚 API Documentation
-
-### Authentication Endpoints
-
-#### POST `/api/auth/register`
-**Request:**
-```json
-{
-  "email": "user@example.com",
-  "password": "password123",
-  "name": "John Doe",
-  "role": "member"
-}
-```
-
-**Response:**
-```json
-{
-  "message": "User registered successfully",
-  "token": "jwt_token_here",
-  "user": {
-    "id": 1,
-    "email": "user@example.com",
-    "name": "John Doe",
-    "role": "member"
-  }
-}
-```
-
-#### POST `/api/auth/login`
-**Request:**
-```json
-{
-  "email": "admin@agencyflow.com",
-  "password": "admin123"
-}
-```
-
-**Response:**
-```json
-{
-  "message": "Login successful",
-  "token": "jwt_token_here",
-  "user": {
-    "id": 1,
-    "email": "admin@agencyflow.com",
-    "name": "Super Admin",
-    "role": "superadmin"
-  }
-}
-```
-
-#### GET `/api/auth/me`
-**Headers:**
-```
-Authorization: Bearer {token}
-```
-
-**Response:**
-```json
-{
-  "user": {
-    "id": 1,
-    "email": "admin@agencyflow.com",
-    "name": "Super Admin",
-    "role": "superadmin",
-    "created_at": "2026-01-09T00:00:00.000Z"
-  }
-}
-```
-
-### Projects Endpoints
-
-#### GET `/api/projects`
-**Headers:**
-```
-Authorization: Bearer {token}
-```
-
-**Response:**
-```json
-[
-  {
-    "id": 1,
-    "name": "Website Redesign",
-    "description": "Complete overhaul",
-    "status": "In Progress",
-    "progress": 45,
-    "client_id": 2
-  }
-]
-```
-
-## 🔒 Security Features
-- Password hashing dengan bcrypt (10 rounds)
-- JWT dengan expiry (7 days)
-- CORS protection
-- Helmet.js security headers
-- SQL injection protection (parameterized queries)
-- XSS protection
-- Rate limiting (planned)
-
-## 🤝 Contributing
-Ini adalah project skripsi. Untuk kontribusi atau pertanyaan, hubungi maintainer.
-
----
-
-**Dibuat untuk memenuhi kebutuhan Skripsi - Program Studi Teknik Informatika**
-
-*Last Updated: 2026-01-09*
+**Rizky Eka Haryadi**  
+[GitHub](https://github.com/Rizky28eka) · [LinkedIn](https://linkedin.com/in/rizkyeka)
