@@ -9,6 +9,9 @@ import { httpServer } from '../src/app';
 
 let base = '';
 
+// Seeded user ids from schema.sql.
+const SEEDED: Record<string, number> = { superadmin: 1, admin: 2, member: 3, client: 5 };
+
 before(async () => {
     await new Promise<void>((resolve) => httpServer.listen(0, resolve));
     base = `http://localhost:${(httpServer.address() as AddressInfo).port}/api`;
@@ -24,7 +27,7 @@ const call = (method: string, path: string, role?: string, body?: object, secret
         method,
         headers: {
             'Content-Type': 'application/json',
-            ...(role && { Authorization: `Bearer ${jwt.sign({ userId: 1, role }, secret)}` }),
+            ...(role && { Authorization: `Bearer ${jwt.sign({ userId: SEEDED[role] }, secret)}` }),
         },
         body: body && JSON.stringify(body),
     });
@@ -120,4 +123,42 @@ test('projects and tasks validate input and update partially', async () => {
     assert.equal((await call('PUT', `/tasks/${id}`, 'member', { assigned_to: '' })).status, 200);
     assert.equal((await call('PUT', `/tasks/${id}`, 'member', { status: 'Nope' })).status, 400);
     assert.equal((await call('DELETE', `/tasks/${id}`, 'member')).status, 200);
+});
+
+test('admins manage staff, and role changes apply to existing tokens', async () => {
+    const input = { name: 'Staff', email: `staff-${Date.now()}@example.com`, password: 'password123', role: 'member' };
+    assert.equal((await call('POST', '/users', 'member', input)).status, 403);
+    assert.equal((await call('POST', '/users', 'admin', { ...input, role: 'superadmin' })).status, 403);
+
+    const created = await call('POST', '/users', 'admin', input);
+    assert.equal(created.status, 201);
+    const { id } = (await created.json()) as { id: number };
+    const token = jwt.sign({ userId: id, role: 'superadmin' }, 'test-secret');
+    const projects = () => fetch(`${base}/projects`, { headers: { Authorization: `Bearer ${token}` } });
+
+    assert.equal((await projects()).status, 200);
+    await call('PUT', `/users/${id}`, 'admin', { role: 'client', is_active: true });
+    assert.equal((await projects()).status, 403);
+    await call('PUT', `/users/${id}`, 'admin', { role: 'member', is_active: false });
+    assert.equal((await projects()).status, 401);
+
+    assert.equal((await call('PUT', '/users/1', 'admin', { role: 'member', is_active: true })).status, 403);
+    assert.equal((await call('PUT', '/users/2', 'admin', { role: 'member', is_active: true })).status, 409);
+    assert.equal((await call('PUT', `/users/${id}/password`, 'admin', { password: 'short' })).status, 400);
+});
+
+test('users change their own password only with the current one', async () => {
+    const email = `self-${Date.now()}@example.com`;
+    const registered = await call('POST', '/auth/register', undefined, { email, password: 'password123', name: 'Self' });
+    const { token } = (await registered.json()) as { token: string };
+    const change = (current_password: string) =>
+        fetch(`${base}/auth/password`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ current_password, new_password: 'password456' }),
+        });
+
+    assert.equal((await change('wrong')).status, 400);
+    assert.equal((await change('password123')).status, 204);
+    assert.equal((await call('POST', '/auth/login', undefined, { email, password: 'password456' })).status, 200);
 });

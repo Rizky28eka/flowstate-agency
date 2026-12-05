@@ -58,6 +58,10 @@ export const authAPI = {
     login: (data: { email: string; password: string }) =>
         api.post('/auth/login', data),
 
+    updateProfile: (name: string) => api.put('/auth/me', { name }),
+
+    changePassword: (data: { current_password: string; new_password: string }) => api.put('/auth/password', data),
+
     getCurrentUser: () =>
         api.get('/auth/me'),
 };
@@ -91,6 +95,9 @@ export const clientsAPI = {
 export const usersAPI = {
     getStaff: () => api.get('/users/staff'),
     getAll: () => api.get('/users'),
+    create: (data: { name: string; email: string; password: string; role: string }) => api.post('/users', data),
+    update: (id: number, data: { role: string; is_active: boolean }) => api.put(`/users/${id}`, data),
+    resetPassword: (id: number, password: string) => api.put(`/users/${id}/password`, { password }),
 };
 
 export const invoicesAPI = {

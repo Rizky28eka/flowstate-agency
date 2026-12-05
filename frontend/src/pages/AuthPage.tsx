@@ -129,11 +129,11 @@ const AuthPage = () => {
                                     onChange={(e) => setPassword(e.target.value)}
                                     className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-af-brand/40 focus:border-af-brand outline-none transition-all"
                                     placeholder="••••••••"
-                                    minLength={6}
+                                    minLength={8}
                                 />
                             </div>
                             {!isLogin && (
-                                <p className="text-xs text-slate-500">Must be at least 6 characters</p>
+                                <p className="text-xs text-slate-500">Must be at least 8 characters</p>
                             )}
                         </div>
 
@@ -163,7 +163,7 @@ const AuthPage = () => {
                         </button>
                     </p>
 
-                    {isLogin && (
+                    {import.meta.env.DEV && isLogin && (
                         <div className="text-center">
                             <p className="text-sm text-slate-600 mb-2">Demo Credentials:</p>
                             <div className="text-xs text-slate-500 space-y-1">

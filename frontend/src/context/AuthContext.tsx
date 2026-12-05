@@ -8,6 +8,7 @@ interface AuthContextType {
     login: (email: string, password: string) => Promise<void>;
     register: (email: string, password: string, name: string) => Promise<void>;
     logout: () => void;
+    updateUser: (user: User) => void;
     isAuthenticated: boolean;
     isLoading: boolean;
 }
@@ -84,8 +85,21 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         navigate('/login');
     };
 
+    const updateUser = (next: User) => {
+        localStorage.setItem('agencyflow_user', JSON.stringify(next));
+        setUser(next);
+    };
+
+    // The stored copy can be stale after an administrator changes a role.
+    useEffect(() => {
+        if (!localStorage.getItem('agencyflow_token')) return;
+        authAPI.getCurrentUser()
+            .then(response => updateUser(response.data.user))
+            .catch(error => console.error('Failed to refresh user:', error));
+    }, []);
+
     return (
-        <AuthContext.Provider value={{ user, login, register, logout, isAuthenticated: !!user, isLoading }}>
+        <AuthContext.Provider value={{ user, login, register, logout, updateUser, isAuthenticated: !!user, isLoading }}>
             {children}
         </AuthContext.Provider>
     );

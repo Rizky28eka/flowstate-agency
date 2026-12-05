@@ -1,6 +1,6 @@
 # AgencyFlow: jalan menuju produksi
 
-## Selesai (branch fix/role-access, belum di-commit)
+## Selesai (branch fix/role-access)
 - Akses per role; pendaftar baru menjadi `client`; secret JWT wajib.
 - Invoice: validasi, nomor unik, ubah status, filter, cetak/PDF.
 - Klien: tambah, ubah, hapus (ditolak bila masih dipakai).
@@ -8,11 +8,14 @@
 - Quotation: alur Draft → Sent → Accepted/Rejected, ubah, hapus, validasi.
 - Proyek: klien tersimpan, buka detail dari daftar, ubah, hapus. Task: penanggung jawab tersimpan, ubah, hapus, tambah per kolom.
 - Dashboard memakai angka asli; sidebar responsif; pencarian dan notifikasi tiruan di header dihapus.
+- Halaman Team (admin: buat akun, ubah role, nonaktifkan, reset password) dan Settings (nama, password).
+- Role dibaca dari database tiap request; password minimal 8 karakter; kredensial demo hanya tampil saat development.
 
 ## Belum
 - [ ] Quotation: item per baris, PDF, kirim email
 - [ ] Drag Kanban, timer, edit proyek dan task: uji di browser
-- [ ] Manajemen staf dan role dari UI; halaman Settings; reset password
+- [ ] Reset password mandiri lewat email (butuh layanan email); cabut token lama setelah ganti password
+- [ ] Ganti password akun contoh di schema.sql sebelum produksi (jangan seed di produksi)
 - [ ] Portal klien
 - [ ] Pencarian global dan notifikasi (bila memang dibutuhkan)
 - [ ] Notifikasi realtime

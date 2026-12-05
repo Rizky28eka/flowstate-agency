@@ -4,9 +4,12 @@ import {
     Users,
     LogOut,
     FileText,
-    Receipt
+    Receipt,
+    Settings,
+    UserCog
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
+import { useIsAdmin } from '../../context/useIsAdmin'
 import { useAuth } from '../../context/AuthContext'
 
 interface SidebarItemProps {
@@ -37,6 +40,7 @@ const Logo = () => (
 export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
     const { logout } = useAuth();
     const location = useLocation();
+    const isAdmin = useIsAdmin();
 
     const menuItems = [
         { icon: <LayoutDashboard size={20} />, label: 'Dashboard', path: '/dashboard' },
@@ -44,6 +48,8 @@ export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: ()
         { icon: <FileText size={20} />, label: 'Quotations', path: '/quotations' },
         { icon: <Receipt size={20} />, label: 'Invoices', path: '/invoices' },
         { icon: <Users size={20} />, label: 'Clients', path: '/clients' },
+        ...(isAdmin ? [{ icon: <UserCog size={20} />, label: 'Team', path: '/team' }] : []),
+        { icon: <Settings size={20} />, label: 'Settings', path: '/settings' },
     ];
 
     return (

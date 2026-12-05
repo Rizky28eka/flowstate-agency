@@ -1,6 +1,8 @@
 import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { dbError, isBlank } from '../../shared/utils/db';
+import { isStrongEnough, PASSWORD_RULE } from '../../shared/utils/password';
 import { query } from '../../shared/infra/database';
 import { authMiddleware, jwtSecret, AuthRequest } from '../../shared/middleware/auth';
 
@@ -16,8 +18,8 @@ router.post('/register', async (req: Request, res: Response) => {
             return res.status(400).json({ error: 'Email, password, and name are required' });
         }
 
-        if (password.length < 6) {
-            return res.status(400).json({ error: 'Password must be at least 6 characters' });
+        if (!isStrongEnough(password)) {
+            return res.status(400).json({ error: PASSWORD_RULE });
         }
 
         // Check if user already exists
@@ -132,6 +134,41 @@ router.get('/me', authMiddleware, async (req: AuthRequest, res: Response) => {
     } catch (error) {
         console.error('Get user error:', error);
         res.status(500).json({ error: 'Failed to get user data' });
+    }
+});
+
+// PUT /api/auth/me
+router.put('/me', authMiddleware, async (req: AuthRequest, res: Response) => {
+    if (isBlank(req.body.name)) {
+        return res.status(400).json({ error: 'Name is required' });
+    }
+    try {
+        const result = await query(
+            'UPDATE users SET name = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 RETURNING id, email, name, role, avatar_url',
+            [req.body.name.trim(), req.userId]
+        );
+        res.json({ user: result.rows[0] });
+    } catch (error) {
+        dbError(res, error, 'Failed to update profile');
+    }
+});
+
+// PUT /api/auth/password
+router.put('/password', authMiddleware, async (req: AuthRequest, res: Response) => {
+    const { current_password, new_password } = req.body;
+    if (!isStrongEnough(new_password)) {
+        return res.status(400).json({ error: PASSWORD_RULE });
+    }
+    try {
+        const result = await query('SELECT password_hash FROM users WHERE id = $1', [req.userId]);
+        // 400 rather than 401: the frontend treats 401 as an expired session.
+        if (!(await bcrypt.compare(String(current_password ?? ''), result.rows[0].password_hash))) {
+            return res.status(400).json({ error: 'Current password is incorrect' });
+        }
+        await query('UPDATE users SET password_hash = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', [await bcrypt.hash(new_password, 10), req.userId]);
+        res.status(204).end();
+    } catch (error) {
+        dbError(res, error, 'Failed to change password');
     }
 });
 
