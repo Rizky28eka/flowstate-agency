@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import { query } from '../../shared/infra/database';
+import { normalizeEmail, text } from '../../shared/utils/input';
 import { authMiddleware, requireStaff, requireAdmin } from '../../shared/middleware/auth';
 
 const router = Router();
@@ -41,8 +42,8 @@ router.get('/:id', async (req: Request, res: Response) => {
 
 // POST /api/clients (Create a new client user)
 router.post('/', requireAdmin, async (req: Request, res: Response) => {
-    const name = req.body.name?.trim();
-    const email = req.body.email?.trim().toLowerCase();
+    const name = text(req.body.name);
+    const email = normalizeEmail(req.body.email);
     if (!name || !email) {
         return res.status(400).json({ error: 'Name and email are required' });
     }
@@ -65,8 +66,8 @@ router.post('/', requireAdmin, async (req: Request, res: Response) => {
 
 // PUT /api/clients/:id
 router.put('/:id', requireAdmin, async (req: Request, res: Response) => {
-    const name = req.body.name?.trim();
-    const email = req.body.email?.trim().toLowerCase();
+    const name = text(req.body.name);
+    const email = normalizeEmail(req.body.email);
     if (!name || !email) {
         return res.status(400).json({ error: 'Name and email are required' });
     }

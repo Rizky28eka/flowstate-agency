@@ -115,3 +115,5 @@ CREATE INDEX IF NOT EXISTS idx_time_logs_task_id ON time_logs(task_id);
 
 -- Time Logs sample data
 
+-- Sesi yang terbit sebelum password terakhir diganti ditolak.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMP WITH TIME ZONE;

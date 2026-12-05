@@ -64,6 +64,8 @@ export const authAPI = {
 
     getCurrentUser: () =>
         api.get('/auth/me'),
+
+    getConfig: () => api.get('/auth/config'),
 };
 
 export const projectsAPI = {

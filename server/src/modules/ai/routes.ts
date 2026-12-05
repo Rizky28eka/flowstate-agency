@@ -1,10 +1,11 @@
 import { Router, Request, Response } from 'express';
 import { authMiddleware, requireStaff } from '../../shared/middleware/auth';
+import { hourlyLimit } from '../../shared/middleware/limit';
 import { query } from '../../shared/infra/database';
 import { anthropic, AI_MODEL } from './anthropicClient';
 
 const router = Router();
-router.use(authMiddleware, requireStaff);
+router.use(authMiddleware, requireStaff, hourlyLimit(Number(process.env.AI_HOURLY_LIMIT) || 30));
 
 // ─── 1. AI Project Scoping ────────────────────────────────────────────────────
 // POST /api/ai/scope-project

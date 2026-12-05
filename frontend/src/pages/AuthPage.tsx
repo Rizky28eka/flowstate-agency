@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { authAPI } from '../services/api';
 import { ArrowLeft, Lock, Mail, User, AlertCircle } from 'lucide-react';
 
 const AuthPage = () => {
@@ -10,6 +11,11 @@ const AuthPage = () => {
     const [name, setName] = useState('');
     const [error, setError] = useState('');
     const { login, register, isLoading } = useAuth();
+    const [canRegister, setCanRegister] = useState(false);
+
+    useEffect(() => {
+        authAPI.getConfig().then((response) => setCanRegister(response.data.registration)).catch(() => setCanRegister(false));
+    }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -74,7 +80,7 @@ const AuthPage = () => {
                             {isLogin ? 'Welcome back' : 'Create an account'}
                         </h2>
                         <p className="mt-2 text-slate-600">
-                            {isLogin ? 'Enter your details to access your dashboard' : 'Start your 14-day free trial today'}
+                            {isLogin ? 'Enter your details to access your dashboard' : 'Fill in your details to create an account'}
                         </p>
                     </div>
 
@@ -150,18 +156,20 @@ const AuthPage = () => {
                         </button>
                     </form>
 
-                    <p className="text-center text-sm text-slate-600">
-                        {isLogin ? "Don't have an account? " : "Already have an account? "}
-                        <button
-                            onClick={() => {
-                                setIsLogin(!isLogin);
-                                setError('');
-                            }}
-                            className="font-semibold text-af-ink underline underline-offset-2 hover:opacity-70 transition-opacity"
-                        >
-                            {isLogin ? 'Sign up' : 'Log in'}
-                        </button>
-                    </p>
+                    {canRegister && (
+                        <p className="text-center text-sm text-slate-600">
+                            {isLogin ? "Don't have an account? " : "Already have an account? "}
+                            <button
+                                onClick={() => {
+                                    setIsLogin(!isLogin);
+                                    setError('');
+                                }}
+                                className="font-semibold text-af-ink underline underline-offset-2 hover:opacity-70 transition-opacity"
+                            >
+                                {isLogin ? 'Sign up' : 'Log in'}
+                            </button>
+                        </p>
+                    )}
 
                     {import.meta.env.DEV && isLogin && (
                         <div className="text-center">

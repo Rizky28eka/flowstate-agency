@@ -6,6 +6,7 @@ import { Modal } from '../components/shared/Modal'
 import { AIQuotationModal } from '../components/ai/AIQuotationModal'
 import { errorMessage, rupiah } from '../services/format'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 interface Quotation {
     id: number;
@@ -25,6 +26,8 @@ export default function QuotationsPage() {
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const navigate = useNavigate();
+    const { user } = useAuth();
+    const isAdmin = user?.role === 'superadmin' || user?.role === 'admin';
 
     // Modal states
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -204,7 +207,7 @@ export default function QuotationsPage() {
                                             <Send size={18} />
                                         </button>
                                     )}
-                                    {q.status === 'Sent' && (
+                                    {isAdmin && q.status === 'Sent' && (
                                         <>
                                             <button
                                                 onClick={() => handleUpdateStatus(q.id, 'Accepted')}
@@ -227,7 +230,7 @@ export default function QuotationsPage() {
                                             View project <ArrowRight size={14} />
                                         </button>
                                     )}
-                                    {q.status === 'Accepted' && !q.project_id && (
+                                    {isAdmin && q.status === 'Accepted' && !q.project_id && (
                                         <button
                                             onClick={() => handleConvertToProject(q.id)}
                                             className="flex items-center gap-2 px-3 py-1.5 bg-af-brand text-af-ink text-xs font-bold rounded-lg hover:bg-af-branddim transition-all shadow-sm shadow-af-brand/20"

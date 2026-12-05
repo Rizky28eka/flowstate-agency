@@ -20,17 +20,21 @@ export const authMiddleware = async (req: AuthRequest, res: Response, next: Next
     }
 
     let userId: number;
+    let issuedAt: number;
     try {
-        userId = (jwt.verify(token, jwtSecret()) as { userId: number }).userId;
+        ({ userId, iat: issuedAt } = jwt.verify(token, jwtSecret()) as { userId: number; iat: number });
     } catch {
         return res.status(401).json({ error: 'Invalid or expired token' });
     }
 
     try {
         // Read the role on every request, so demotion and deactivation apply immediately.
-        const result = await query('SELECT role FROM users WHERE id = $1 AND is_active', [userId]);
+        const result = await query('SELECT role, EXTRACT(EPOCH FROM password_changed_at) AS changed FROM users WHERE id = $1 AND is_active', [userId]);
         if (result.rows.length === 0) {
             return res.status(401).json({ error: 'Account is not available' });
+        }
+        if (result.rows[0].changed !== null && issuedAt < Number(result.rows[0].changed)) {
+            return res.status(401).json({ error: 'Password changed, please sign in again' });
         }
         req.userId = userId;
         req.userRole = result.rows[0].role;

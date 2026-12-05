@@ -26,7 +26,8 @@ export default function SettingsPage() {
     const savePassword = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            await authAPI.changePassword(passwords);
+            const response = await authAPI.changePassword(passwords);
+            localStorage.setItem('agencyflow_token', response.data.token);
             setPasswords({ current_password: '', new_password: '' });
             setPasswordMessage('Password changed.');
         } catch (error) {

@@ -4,6 +4,7 @@ import { AddressInfo } from 'node:net';
 import jwt from 'jsonwebtoken';
 
 process.env.JWT_SECRET = 'test-secret';
+process.env.ALLOW_REGISTRATION = 'true';
 
 import { httpServer } from '../src/app';
 
@@ -94,16 +95,18 @@ test('quotations follow draft, sent, accepted and convert only once', async () =
     const input = { client_id: 5, title: 'Q', description: 'd', amount: 10 };
     const created = await call('POST', '/quotations', 'member', input);
     const { id } = (await created.json()) as { id: number };
-    const status = (value: string) => call('PUT', `/quotations/${id}/status`, 'member', { status: value });
+    const status = (value: string, role = 'admin') => call('PUT', `/quotations/${id}/status`, role, { status: value });
 
-    assert.equal((await call('POST', `/quotations/${id}/convert`, 'member')).status, 409);
+    assert.equal((await call('POST', `/quotations/${id}/convert`, 'admin')).status, 409);
     assert.equal((await status('Accepted')).status, 409);
     assert.equal((await call('PUT', `/quotations/${id}`, 'member', { ...input, title: 'Q2' })).status, 200);
-    assert.equal((await status('Sent')).status, 200);
+    assert.equal((await status('Sent', 'member')).status, 200);
     assert.equal((await call('PUT', `/quotations/${id}`, 'member', input)).status, 409);
+    assert.equal((await status('Accepted', 'member')).status, 403);
     assert.equal((await status('Accepted')).status, 200);
-    assert.equal((await call('POST', `/quotations/${id}/convert`, 'member')).status, 201);
-    assert.equal((await call('POST', `/quotations/${id}/convert`, 'member')).status, 409);
+    assert.equal((await call('POST', `/quotations/${id}/convert`, 'member')).status, 403);
+    assert.equal((await call('POST', `/quotations/${id}/convert`, 'admin')).status, 201);
+    assert.equal((await call('POST', `/quotations/${id}/convert`, 'admin')).status, 409);
     assert.equal((await call('DELETE', `/quotations/${id}`, 'member')).status, 409);
 });
 
@@ -159,8 +162,15 @@ test('users change their own password only with the current one', async () => {
         });
 
     assert.equal((await change('wrong')).status, 400);
-    assert.equal((await change('password123')).status, 204);
-    assert.equal((await call('POST', '/auth/login', undefined, { email, password: 'password456' })).status, 200);
+    // token times are whole seconds
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    const changed = await change('password123');
+    assert.equal(changed.status, 200);
+    const fresh = ((await changed.json()) as { token: string }).token;
+    const me = (value: string) => fetch(`${base}/auth/me`, { headers: { Authorization: `Bearer ${value}` } });
+    assert.equal((await me(token)).status, 401);
+    assert.equal((await me(fresh)).status, 200);
+    assert.equal((await call('POST', '/auth/login', undefined, { email: email.toUpperCase(), password: 'password456' })).status, 200);
 });
 
 test('clients see and decide only their own sent quotations', async () => {
@@ -185,4 +195,13 @@ test('clients see and decide only their own sent quotations', async () => {
 
     assert.equal((await decide(theirs)).status, 404);
     assert.equal((await decide(mine)).status, 200);
+});
+
+test('public registration is closed unless opened, and bad types do not crash the server', async () => {
+    process.env.ALLOW_REGISTRATION = '';
+    const response = await call('POST', '/auth/register', undefined, { email: 'x@example.com', password: 'password123', name: 'X' });
+    process.env.ALLOW_REGISTRATION = 'true';
+    assert.equal(response.status, 403);
+    assert.equal((await call('POST', '/clients', 'admin', { name: 5, email: {} })).status, 400);
+    assert.equal((await call('POST', '/invoices', 'admin', { project_id: 1, invoice_number: 5, amount: 1, due_date: '2027-01-01' })).status, 400);
 });

@@ -3,7 +3,6 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { createServer } from 'http';
-import { Server } from 'socket.io';
 import dotenv from 'dotenv';
 import path from 'path';
 
@@ -11,27 +10,14 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const app = express();
 const httpServer = createServer(app);
-const io = new Server(httpServer, {
-    cors: {
-        origin: "*",
-        methods: ["GET", "POST"]
-    }
-});
-
 app.use(express.json());
-app.use(cors());
+// The web app is served from the same origin; other origins must be listed in CORS_ORIGIN.
+app.use(cors({ origin: process.env.CORS_ORIGIN?.split(',') ?? false }));
 app.use(helmet());
 app.use(morgan('dev'));
 
 app.get('/api/health', (_req, res) => {
     res.status(200).json({ status: 'ok', timestamp: new Date() });
-});
-
-io.on('connection', (socket) => {
-    console.log('A user connected:', socket.id);
-    socket.on('disconnect', () => {
-        console.log('User disconnected:', socket.id);
-    });
 });
 
 // Routes
@@ -57,4 +43,4 @@ app.use('/api/quotations', quotationRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/portal', portalRoutes);
 
-export { httpServer, io };
+export { httpServer };

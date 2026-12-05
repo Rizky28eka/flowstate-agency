@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { dbError, isBlank } from '../../shared/utils/db';
-import { isStrongEnough, PASSWORD_RULE } from '../../shared/utils/password';
+import { isStrongEnough, PASSWORD_RULE, SET_PASSWORD } from '../../shared/utils/password';
 import { query } from '../../shared/infra/database';
 import { authMiddleware, requireStaff, requireAdmin, AuthRequest } from '../../shared/middleware/auth';
 
@@ -104,7 +104,7 @@ router.put('/:id/password', requireAdmin, async (req: AuthRequest, res: Response
     }
     try {
         if (!(await mayManage(req, res))) return;
-        await query('UPDATE users SET password_hash = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', [await bcrypt.hash(req.body.password, 10), req.params.id]);
+        await query(SET_PASSWORD, [await bcrypt.hash(req.body.password, 10), req.params.id]);
         res.status(204).end();
     } catch (error) {
         dbError(res, error, 'Failed to reset password');

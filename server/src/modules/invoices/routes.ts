@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { query } from '../../shared/infra/database';
+import { text } from '../../shared/utils/input';
 import { authMiddleware, requireStaff, requireAdmin } from '../../shared/middleware/auth';
 
 const router = Router();
@@ -44,8 +45,9 @@ const STATUSES = ['Pending', 'Paid', 'Overdue', 'Cancelled'];
 
 // POST /api/invoices
 router.post('/', requireAdmin, async (req: Request, res: Response) => {
-    const { project_id, invoice_number, amount, due_date } = req.body;
-    if (!project_id || !invoice_number?.trim() || !(Number(amount) > 0) || !due_date) {
+    const { project_id, amount, due_date } = req.body;
+    const invoice_number = text(req.body.invoice_number);
+    if (!project_id || !invoice_number || !(Number(amount) > 0) || !due_date) {
         return res.status(400).json({ error: 'Project, invoice number, a positive amount and due date are required' });
     }
     try {
@@ -54,7 +56,7 @@ router.post('/', requireAdmin, async (req: Request, res: Response) => {
             `INSERT INTO invoices (project_id, client_id, invoice_number, amount, due_date)
             SELECT id, client_id, $2, $3, $4 FROM projects WHERE id = $1
             RETURNING *`,
-            [project_id, invoice_number.trim(), amount, due_date]
+            [project_id, invoice_number, amount, due_date]
         );
         if (result.rows.length === 0) {
             return res.status(404).json({ error: 'Project not found' });

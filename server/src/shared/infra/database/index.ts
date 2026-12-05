@@ -17,11 +17,12 @@ export const query = async (text: string, params?: any[]) => {
     try {
         const start = Date.now();
         const res = await pool.query(text, params);
-        const duration = Date.now() - start;
-        console.log('executed query', { text, duration, rows: res.rowCount });
+        if (process.env.NODE_ENV === 'development') console.log('executed query', { text, duration: Date.now() - start, rows: res.rowCount });
         return res;
     } catch (error) {
-        console.error('Error executing query', { text, error });
+        // Postgres puts the offending row in `detail`; keep personal data out of every later log.
+        delete (error as { detail?: string }).detail;
+        console.error('Error executing query', { code: (error as { code?: string }).code, message: (error as Error).message });
         throw error;
     }
 };

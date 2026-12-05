@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { buildUpdate, dbError, isBlank } from '../../shared/utils/db';
 import { query } from '../../shared/infra/database';
-import { authMiddleware, requireStaff } from '../../shared/middleware/auth';
+import { authMiddleware, requireStaff, requireAdmin, AuthRequest } from '../../shared/middleware/auth';
 
 const router = Router();
 
@@ -76,11 +76,15 @@ router.delete('/:id', async (req: Request, res: Response) => {
 });
 
 // PUT /api/quotations/:id/status
-router.put('/:id/status', async (req: Request, res: Response) => {
+router.put('/:id/status', async (req: AuthRequest, res: Response) => {
     const previous: Record<string, string> = { Sent: 'Draft', Accepted: 'Sent', Rejected: 'Sent' };
     const { status } = req.body;
     if (!previous[status]) {
         return res.status(400).json({ error: 'Invalid status' });
+    }
+    // The decision belongs to the client (portal). Staff send; only an administrator may record a decision for them.
+    if (status !== 'Sent' && !['superadmin', 'admin'].includes(req.userRole ?? '')) {
+        return res.status(403).json({ error: 'Only an administrator can record the client decision' });
     }
     try {
         const result = await query(
@@ -97,7 +101,7 @@ router.put('/:id/status', async (req: Request, res: Response) => {
 });
 
 // POST /api/quotations/:id/convert
-router.post('/:id/convert', async (req: Request, res: Response) => {
+router.post('/:id/convert', requireAdmin, async (req: Request, res: Response) => {
     try {
         // One locking statement, so a quotation can never produce two projects.
         const result = await query(

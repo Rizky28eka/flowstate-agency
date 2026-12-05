@@ -2,16 +2,32 @@ import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { dbError, isBlank } from '../../shared/utils/db';
-import { isStrongEnough, PASSWORD_RULE } from '../../shared/utils/password';
+import { isStrongEnough, PASSWORD_RULE, SET_PASSWORD } from '../../shared/utils/password';
 import { query } from '../../shared/infra/database';
+import { normalizeEmail, text } from '../../shared/utils/input';
 import { authMiddleware, jwtSecret, AuthRequest } from '../../shared/middleware/auth';
 
 const router = Router();
 
+// Public sign-up is closed unless explicitly opened: staff create accounts, so nobody can claim a client's address first.
+const registrationOpen = () => process.env.ALLOW_REGISTRATION === 'true';
+
+const signToken = (userId: number) => jwt.sign({ userId }, jwtSecret(), { expiresIn: '7d' });
+
+// GET /api/auth/config
+router.get('/config', (_req: Request, res: Response) => {
+    res.json({ registration: registrationOpen() });
+});
+
 // POST /api/auth/register
 router.post('/register', async (req: Request, res: Response) => {
+    if (!registrationOpen()) {
+        return res.status(403).json({ error: 'Registration is closed. Ask your administrator for an account.' });
+    }
     try {
-        const { email, password, name } = req.body;
+        const email = normalizeEmail(req.body.email);
+        const name = text(req.body.name);
+        const { password } = req.body;
 
         // Validation
         if (!email || !password || !name) {
@@ -23,7 +39,7 @@ router.post('/register', async (req: Request, res: Response) => {
         }
 
         // Check if user already exists
-        const existingUser = await query('SELECT id FROM users WHERE email = $1', [email]);
+        const existingUser = await query('SELECT id FROM users WHERE lower(email) = $1', [email]);
         if (existingUser.rows.length > 0) {
             return res.status(409).json({ error: 'Email already registered' });
         }
@@ -39,12 +55,7 @@ router.post('/register', async (req: Request, res: Response) => {
 
         const user = result.rows[0];
 
-        // Generate JWT
-        const token = jwt.sign(
-            { userId: user.id, role: user.role },
-            jwtSecret(),
-            { expiresIn: '7d' }
-        );
+        const token = signToken(user.id);
 
         res.status(201).json({
             message: 'User registered successfully',
@@ -65,7 +76,8 @@ router.post('/register', async (req: Request, res: Response) => {
 // POST /api/auth/login
 router.post('/login', async (req: Request, res: Response) => {
     try {
-        const { email, password } = req.body;
+        const email = normalizeEmail(req.body.email);
+        const password = text(req.body.password) ? (req.body.password as string) : '';
 
         // Validation
         if (!email || !password) {
@@ -74,7 +86,7 @@ router.post('/login', async (req: Request, res: Response) => {
 
         // Find user
         const result = await query(
-            'SELECT id, email, password_hash, name, role, is_active FROM users WHERE email = $1',
+            'SELECT id, email, password_hash, name, role, is_active FROM users WHERE lower(email) = $1',
             [email]
         );
 
@@ -95,12 +107,7 @@ router.post('/login', async (req: Request, res: Response) => {
             return res.status(401).json({ error: 'Invalid email or password' });
         }
 
-        // Generate JWT
-        const token = jwt.sign(
-            { userId: user.id, role: user.role },
-            jwtSecret(),
-            { expiresIn: '7d' }
-        );
+        const token = signToken(user.id);
 
         res.status(200).json({
             message: 'Login successful',
@@ -165,8 +172,9 @@ router.put('/password', authMiddleware, async (req: AuthRequest, res: Response) 
         if (!(await bcrypt.compare(String(current_password ?? ''), result.rows[0].password_hash))) {
             return res.status(400).json({ error: 'Current password is incorrect' });
         }
-        await query('UPDATE users SET password_hash = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', [await bcrypt.hash(new_password, 10), req.userId]);
-        res.status(204).end();
+        await query(SET_PASSWORD, [await bcrypt.hash(new_password, 10), req.userId]);
+        // Every older session is now invalid; hand this one a fresh token.
+        res.json({ token: signToken(req.userId!) });
     } catch (error) {
         dbError(res, error, 'Failed to change password');
     }
